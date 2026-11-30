@@ -76,3 +76,8 @@ __pycache__/
 venv/
 dist/
 build/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.tsbuildinfo
