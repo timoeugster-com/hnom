@@ -1,0 +1,54 @@
+import { useT } from '../../i18n';
+import { Home } from '../../screens/Home';
+import { RecoveryCode } from '../../screens/onboarding/RecoveryCode';
+import { SafeEntry } from '../../screens/onboarding/SafeEntry';
+import { SignUp } from '../../screens/onboarding/SignUp';
+import { WhoCanSee } from '../../screens/onboarding/WhoCanSee';
+import { PassPlaceholder } from '../../screens/PassPlaceholder';
+import { Settings } from '../../screens/Settings';
+import { useSession, type Screen } from '../../state/session';
+import { EmergencyStrip } from './EmergencyStrip';
+import { TabNav } from './TabNav';
+import { TopBar } from './TopBar';
+
+function ScreenView({ screen }: { screen: Screen }) {
+  switch (screen) {
+    case 'safeEntry':
+      return <SafeEntry />;
+    case 'signUp':
+      return <SignUp />;
+    case 'recoveryCode':
+      return <RecoveryCode />;
+    case 'whoCanSee':
+      return <WhoCanSee />;
+    case 'home':
+      return <Home />;
+    case 'settings':
+      return <Settings />;
+    case 'capture':
+    case 'timeline':
+    case 'export':
+    case 'caseHub':
+    case 'rights':
+      return <PassPlaceholder screen={screen} />;
+  }
+}
+
+/** Persistent safety chrome around whichever screen is active. */
+export function AppShell() {
+  const { lang } = useT();
+  const { state } = useSession();
+  return (
+    <div lang={lang} className="min-h-screen bg-oasis-paper text-oasis-ink">
+      <header>
+        <TopBar />
+        <EmergencyStrip />
+        {state.onboarded && <TabNav />}
+      </header>
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        {/* key: remount on every screen change so headings take focus. */}
+        <ScreenView key={state.screen} screen={state.screen} />
+      </main>
+    </div>
+  );
+}

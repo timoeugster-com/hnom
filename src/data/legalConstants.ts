@@ -53,6 +53,12 @@ export interface LegalConstant {
   /** Research-report section cited in the Product Bible. */
   readonly sourceRef: string;
   readonly notes?: string;
+  /** Number to dial. EmergencyNumber / Helpline entries only. */
+  readonly dialNumber?: string;
+  /** One-line plain-language description for compact UI (EN). */
+  readonly shortEn?: string;
+  /** Draft German one-line description; pending native-speaker review. */
+  readonly shortDe?: string;
 }
 
 export const LEGAL_CONSTANTS = [
@@ -70,6 +76,9 @@ export const LEGAL_CONSTANTS = [
     lastVerified: null,
     sourceUrl: null,
     sourceRef: 'Rights Guide §3',
+    dialNumber: '117',
+    shortEn: 'Police: immediate life-threatening danger',
+    shortDe: 'Polizei: akute Lebensgefahr',
   },
   {
     id: 'EMERGENCY_AMBULANCE',
@@ -82,6 +91,9 @@ export const LEGAL_CONSTANTS = [
     lastVerified: null,
     sourceUrl: null,
     sourceRef: 'Rights Guide §3',
+    dialNumber: '144',
+    shortEn: 'Ambulance: immediate medical emergency',
+    shortDe: 'Sanität: akuter medizinischer Notfall',
   },
   {
     id: 'HELPLINE_OHG_142',
@@ -95,6 +107,9 @@ export const LEGAL_CONSTANTS = [
     lastVerified: null,
     sourceUrl: null,
     sourceRef: 'Rights Guide §2.2; Foundational §4',
+    dialNumber: '142',
+    shortEn: 'Free, confidential 24/7 violence counselling. Not emergency dispatch.',
+    shortDe: 'Gratis und vertraulich, rund um die Uhr: Beratung bei Gewalt. Kein Notruf.',
   },
   {
     id: 'HELPLINE_EMOTIONAL_143',
@@ -107,6 +122,7 @@ export const LEGAL_CONSTANTS = [
     lastVerified: null,
     sourceUrl: null,
     sourceRef: 'Rights Guide §3; Companion §2.6',
+    dialNumber: '143',
   },
   {
     id: 'HELPLINE_YOUTH_147',
@@ -119,6 +135,7 @@ export const LEGAL_CONSTANTS = [
     lastVerified: null,
     sourceUrl: null,
     sourceRef: 'Rights Guide §3',
+    dialNumber: '147',
   },
 
   // -------------------------------------------------------------------------

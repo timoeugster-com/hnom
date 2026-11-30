@@ -6,11 +6,15 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --color-oasis-paper: #f8f6f1;
+  --color-oasis-card: #fffdf9;
+  --color-oasis-sand: #efe9dd;
+  --color-oasis-line: #d9d4c9;
   --color-oasis-ink: #1f2a33;
   --color-oasis-slate: #4a5866;
   --color-oasis-sage-100: #e4ebe2;
   --color-oasis-sage-300: #b7c7b2;
   --color-oasis-sage-700: #4b6346;
+  --color-oasis-sage-900: #33452f;
 }
 
 html {

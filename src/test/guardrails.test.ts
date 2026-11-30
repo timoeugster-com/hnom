@@ -29,6 +29,51 @@ describe('zero-history navigation', () => {
   it('never pushes or replaces browser history entries', () => {
     expect(offenders(/history\s*\.\s*(pushState|replaceState|push)\b/)).toEqual([]);
   });
+
+  it('never navigates via hash, assign or href assignment', () => {
+    expect(offenders(/location\s*\.\s*(hash|assign)\b/)).toEqual([]);
+    expect(offenders(/location\s*\.\s*href\s*=/)).toEqual([]);
+    expect(offenders(/href=["'{`]+#/)).toEqual([]);
+  });
+
+  it('Quick-Exit uses location.replace with the MeteoSchweiz URL', () => {
+    const src = readFileSync(resolve(ROOT, 'src/safety/quickExit.ts'), 'utf8');
+    expect(src).toContain("QUICK_EXIT_URL = 'https://www.meteoschweiz.admin.ch'");
+    expect(src).toMatch(/loc\.replace\(QUICK_EXIT_URL\)/);
+    expect(src).toMatch(/=\s*window\.location\)/);
+  });
+});
+
+describe('in-memory only', () => {
+  it('never uses browser storage', () => {
+    expect(offenders(/\b(localStorage|sessionStorage|indexedDB)\b/)).toEqual([]);
+  });
+});
+
+describe('calm Oasis tone', () => {
+  it('uses no red / rose Tailwind colours', () => {
+    expect(offenders(/\b(bg|text|border|ring|outline|from|to|via)-(red|rose)-\d/)).toEqual([]);
+  });
+});
+
+describe('single source of legal facts', () => {
+  it('UI code and copy contain no hard-coded emergency or helpline numbers', () => {
+    const uiFiles = appSources.filter(({ file }) =>
+      [join('src', 'components'), join('src', 'screens'), join('src', 'i18n'), join('src', 'App.tsx')].some((p) =>
+        file.includes(p),
+      ),
+    );
+    expect(uiFiles.length).toBeGreaterThan(0);
+    const hits = uiFiles.filter(({ text }) => /(?<![\w-])(117|144|142|143|147)(?![\w-])/.test(text)).map((f) => f.file);
+    expect(hits).toEqual([]);
+  });
+
+  it('UI code and copy contain no statute anchors', () => {
+    const uiFiles = appSources.filter(({ file }) =>
+      [join('src', 'components'), join('src', 'screens'), join('src', 'i18n')].some((p) => file.includes(p)),
+    );
+    expect(uiFiles.filter(({ text }) => /\b(Art\.|StGB|ZGB|AIG|OHG\s+Art)\b/.test(text)).map((f) => f.file)).toEqual([]);
+  });
 });
 
 describe('notifications off by default', () => {
