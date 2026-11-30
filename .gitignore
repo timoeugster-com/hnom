@@ -1,0 +1,78 @@
+# --- Secrets: passwords, keys, tokens -------------------------------
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+secret/
+*secret*.json
+*secrets*.json
+*credentials*
+*.credentials
+passwords*
+*password*.txt
+.netrc
+.npmrc
+.pypirc
+auth.json
+token.json
+*.token
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+*.asc
+*.gpg
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.ppk
+
+# Cloud provider credentials
+.aws/
+.azure/
+.gcloud/
+service-account*.json
+*-service-account.json
+gcp-key*.json
+
+# --- Private data -----------------------------------------------------
+private/
+personal/
+data/private/
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.dump
+*.sql.gz
+
+# --- Local tool settings (may hold tokens) ----------------------------
+.claude/settings.local.json
+.vscode/settings.json
+.idea/
+
+# --- OS and editor clutter --------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.swp
+*.log
+
+# --- Dependencies and build output ------------------------------------
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
