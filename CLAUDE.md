@@ -2,7 +2,7 @@
 
 ## Scope & Architecture
 - **Frontend-only demo prototype.** Never wire up a real backend, database, authentication provider, file-upload server, or live AI API. All data lives in local TypeScript fixtures (`src/data/demoPersonas.ts`).
-- **Privacy & Security Hygiene:** Keep this repository private. Never commit real personal data, real case files, or API keys. Zero third-party analytics, zero external web fonts, and zero external CDN scripts—bundle everything locally.
+- **Privacy & Security Hygiene:** This repository is intentionally public, and the fictional demo is published to GitHub Pages (`.github/workflows/deploy.yml`) for reviewer walkthroughs. Never commit real personal data, real case files, or API keys. Zero third-party analytics, zero external web fonts, and zero external CDN scripts—bundle everything locally.
 - **Persistent Demo Framing:** Display a subtle `"Demo"` banner on every screen. Label simulated AI pattern clustering, simulated ZertES seals, pseudonymous sign-up, and recovery codes clearly as `Simulated / Demo`. Collect **no email address** anywhere.
 
 ## Non-Negotiable Safety & Legal Guardrails

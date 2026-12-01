@@ -5,6 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 // Frontend-only demo. No proxy, no backend, no remote assets.
 export default defineConfig({
+  // GitHub Pages serves the site under /<repo>/; the deploy workflow sets PAGES_BASE=/hnom/.
+  // Local dev, preview, Vitest and Playwright keep the default '/'.
+  base: process.env.PAGES_BASE ?? '/',
   plugins: [react(), tailwindcss()],
   test: {
     globals: true,
