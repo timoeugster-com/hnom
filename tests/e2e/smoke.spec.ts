@@ -13,7 +13,7 @@ test('loads no resources from other origins', async ({ page }) => {
   const external: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
-    if (url.hostname !== 'localhost') external.push(req.url());
+    if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') external.push(req.url());
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
