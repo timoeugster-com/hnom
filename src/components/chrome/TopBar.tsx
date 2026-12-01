@@ -25,7 +25,7 @@ export function DemoBanner() {
 function LanguageSwitcher() {
   const { t, lang, setLang } = useT();
   return (
-    <div role="group" aria-label={t.common.languageLabel} className="flex overflow-hidden rounded-md border border-oasis-line">
+    <div role="group" aria-label={t.common.languageLabel} className="flex shrink-0 overflow-hidden rounded-md border border-oasis-line">
       {LANGUAGE_CODES.map((code) => (
         <button
           key={code}
@@ -45,20 +45,21 @@ function LanguageSwitcher() {
 }
 
 /**
- * Sticky bar with language switch and the always-available Quick-Exit button.
- * z-40 keeps it above modal overlays (z-30) so Quick exit is always reachable.
+ * Bar with language switch and the always-available Quick-Exit button.
+ * AppShell makes its <header> sticky at z-40, above modal overlays and the
+ * support drawer (z-30), so Quick exit stays reachable at any scroll position.
  */
 export function TopBar() {
   const { t } = useT();
   return (
-    <div className="sticky top-0 z-40 border-b border-oasis-line bg-oasis-paper/95 backdrop-blur">
+    <div className="border-b border-oasis-line bg-oasis-paper/95 backdrop-blur">
       <div className="bg-oasis-sage-100 pb-1">
         <DemoBanner />
         <PersonaSwitcher />
       </div>
       <div className="mx-auto flex max-w-3xl items-start justify-between gap-4 px-4 py-2">
         <LanguageSwitcher />
-        <div className="flex max-w-xs flex-col items-end gap-1 text-right">
+        <div className="flex min-w-0 max-w-xs flex-1 flex-col items-end gap-1 text-right">
           <button
             type="button"
             onClick={() => quickExit()}

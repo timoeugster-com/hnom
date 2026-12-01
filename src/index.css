@@ -22,6 +22,34 @@ html {
 }
 
 /* ---------------------------------------------------------------------------
+   High-contrast mode (in-memory toggle in the accessibility bar). Redefines the
+   Oasis tokens on the app root, so every Tailwind utility that uses them
+   switches at once. Near-black on white, solid dark borders, darker sage.
+   Still no red. Translucent overlays keep their own opacity modifiers.
+   --------------------------------------------------------------------------- */
+.app-root[data-contrast='high'] {
+  --color-oasis-paper: #ffffff;
+  --color-oasis-card: #ffffff;
+  --color-oasis-sand: #f2f2f2;
+  --color-oasis-line: #000000;
+  --color-oasis-ink: #000000;
+  --color-oasis-slate: #1a1a1a;
+  --color-oasis-sage-100: #e6efe4;
+  --color-oasis-sage-300: #6f8a69;
+  --color-oasis-sage-700: #1f3a1a;
+  --color-oasis-sage-900: #0f2410;
+}
+
+.app-root[data-contrast='high'] :focus-visible {
+  outline-width: 3px !important;
+  outline-color: #000000 !important;
+}
+
+.app-root[data-contrast='high'] a {
+  text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
    Print: dossier sheet only. App chrome, persona/demo switcher, navigation and
    on-screen controls are hidden. The "not for court filing" banner is fixed so
    browsers repeat it at the top and bottom of every printed page.

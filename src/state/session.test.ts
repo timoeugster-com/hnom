@@ -14,6 +14,7 @@ describe('sessionReducer', () => {
       quietMode: false,
       notificationsEnabled: false,
       justSealedId: null,
+      exportAudience: 'PoliceProsecutor',
     });
     expect(vault.personaId).toBe('A');
   });
@@ -30,6 +31,16 @@ describe('sessionReducer', () => {
     const s1 = sessionReducer(initialSessionState, { type: 'createProfile' });
     const s2 = sessionReducer(s1, { type: 'regeneratePseudonym' });
     expect(s2.profile?.recoveryPhrase).toEqual(s1.profile?.recoveryPhrase);
+  });
+
+  it('openCallPrepCard jumps to Export with the Call Prep Card selected, only after onboarding', () => {
+    expect(sessionReducer(initialSessionState, { type: 'openCallPrepCard' })).toBe(initialSessionState);
+    const onboarded = { ...initialSessionState, onboarded: true, screen: 'rights' as const };
+    const s = sessionReducer(onboarded, { type: 'openCallPrepCard' });
+    expect(s).toEqual({ ...onboarded, screen: 'export', exportAudience: 'CallPrepCard' });
+    const s2 = sessionReducer(s, { type: 'setExportAudience', audience: 'Kesb' });
+    expect(s2.exportAudience).toBe('Kesb');
+    expect(s2.screen).toBe('export');
   });
 
   it('navigates and toggles Quiet Mode without side effects on other fields', () => {

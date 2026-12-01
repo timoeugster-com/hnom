@@ -1,4 +1,5 @@
 import type { ContactRole, DemoReminderCode, PersonaId } from '../data/demoPersonas';
+import type { DirectoryTier, MythId, PathwayId } from '../data/rightsContent';
 import type { DayPart } from '../lib/patterns';
 import type { AppScreen } from '../state/session';
 import type {
@@ -21,11 +22,6 @@ import type {
   VerificationStatus,
 } from '../types/schema';
 
-export type PlaceholderScreen = Exclude<
-  AppScreen,
-  'home' | 'settings' | 'capture' | 'timeline' | 'patterns' | 'export' | 'caseHub'
->;
-
 export const CASE_HUB_SECTIONS = ['agencies', 'coParenting', 'maintenance'] as const;
 export type CaseHubSection = (typeof CASE_HUB_SECTIONS)[number];
 
@@ -34,6 +30,12 @@ export type SafetyStatusCode = (typeof SAFETY_STATUS_CODES)[number];
 interface TitleBody {
   title: string;
   body: string;
+}
+
+/** Dial numbers passed into copy (from legalConstants.ts via dialNumberOf). */
+export interface DialNumbers {
+  police: string;
+  helpline: string;
 }
 
 export interface ReminderParams {
@@ -76,6 +78,12 @@ export interface Dictionary {
     quickExitBody: string;
     start: string;
     wipedNotice: string;
+    /** Sample Leichte Sprache / Easy Read version (needs professional review). */
+    easy: {
+      intro: string;
+      deviceTitle: string;
+      deviceItems: readonly string[];
+    };
   };
   signUp: {
     title: string;
@@ -139,6 +147,14 @@ export interface Dictionary {
     step3: string;
     sealAndClose: string;
     change: string;
+    /** Sample Leichte Sprache / Easy Read version (needs professional review). */
+    easy: {
+      intro: string;
+      step1: string;
+      inputs: Record<CaptureInput, string>;
+      step2: string;
+      step3: string;
+    };
   };
   voiceWarning: {
     title: string;
@@ -374,9 +390,42 @@ export interface Dictionary {
       albvIntro: string;
     };
   };
-  placeholders: {
-    arrivesIn: (pass: number) => string;
-    screens: Record<PlaceholderScreen, TitleBody>;
+  a11y: {
+    groupLabel: string;
+    highContrast: string;
+    easyLanguage: string;
+    easyLanguageNote: string;
+    sampleBadge: string;
+  };
+  rights: {
+    title: string;
+    intro: string;
+    openDirectory: string;
+    pathwaysHeading: string;
+    pathwaysIntro: string;
+    anchorsHeading: string;
+    notTodayHeading: string;
+    pathways: Record<PathwayId, { title: string; summary: (n: DialNumbers) => string; notToday: string }>;
+    /** Sample Leichte Sprache / Easy Read sentences for the Immediate Safety card. */
+    immediateSafetyEasy: (n: DialNumbers) => readonly string[];
+    mythsHeading: string;
+    mythsIntro: string;
+    mythLabel: string;
+    realityHeading: string;
+    askLawyer: string;
+    statusesLabel: string;
+    myths: Record<MythId, { myth: string; reality: (n: DialNumbers) => string }>;
+    directory: {
+      title: string;
+      intro: string;
+      close: string;
+      tiers: Record<DirectoryTier, { heading: string; intro: string }>;
+      website: string;
+      websiteNote: string;
+      callPrepHeading: string;
+      callPrepBody: string;
+      openCallPrep: string;
+    };
   };
   labels: {
     orderKind: Record<OrderKind, string>;
@@ -440,6 +489,16 @@ export const en: Dictionary = {
       'The Quick exit button at the top is always there. It replaces this page with a weather site. It cannot erase your browser history, so a private or incognito window is the safer choice.',
     start: 'Start',
     wipedNotice: 'All demo data has been deleted.',
+    easy: {
+      intro: 'Take your time. You do not have to decide anything today.',
+      deviceTitle: 'Is this phone safe?',
+      deviceItems: [
+        'Does another person know your phone code? Then this person can maybe open the app.',
+        'Do you share an iCloud account or a Google account? Then the other person can maybe see your photos.',
+        'Some apps secretly watch a phone. They are called spy apps.',
+        'If you can: use a phone that only you can open.',
+      ],
+    },
   },
   signUp: {
     title: 'Your private name',
@@ -550,6 +609,17 @@ export const en: Dictionary = {
     step3: 'Ready',
     sealAndClose: 'Seal & Close',
     change: 'Change',
+    easy: {
+      intro: 'This takes about 15 seconds. You can sort it later. Or never.',
+      step1: 'What do you want to save?',
+      inputs: {
+        ScreenshotOrFile: 'A picture or a document.',
+        VoiceMemo: 'A voice message you got. Or your own voice note.',
+        QuickText: 'A few words.',
+      },
+      step2: 'Choose one topic.',
+      step3: 'Save it. Then you are done.',
+    },
   },
   voiceWarning: {
     title: 'Before you add a voice memo',
@@ -846,10 +916,124 @@ export const en: Dictionary = {
       albvIntro: 'General information on cantonal advance payments. Ask the maintenance collection service or your lawyer how this applies to you.',
     },
   },
-  placeholders: {
-    arrivesIn: (n) => `This section arrives in Pass ${n}.`,
-    screens: {
-      rights: { title: 'Rights & Support', body: 'General information and where to find help. Not legal advice.' },
+  a11y: {
+    groupLabel: 'Display options',
+    highContrast: 'High contrast',
+    easyLanguage: 'Sample Leichte Sprache / Easy Read',
+    easyLanguageNote:
+      'Shown on 3 sample screens only: Safe Entry, Quick capture and the first Rights card. Needs professional Easy-Language review before any pilot.',
+    sampleBadge: 'Sample Easy Read: needs professional review',
+  },
+  rights: {
+    title: 'Know your rights & find support',
+    intro: 'General information about Swiss and Zurich law, and where to find help. Take only what you need today.',
+    openDirectory: 'Open support directory',
+    pathwaysHeading: 'Four starting points',
+    pathwaysIntro: 'Choose the one closest to your situation. You can stop at any time.',
+    anchorsHeading: 'Where this comes from',
+    notTodayHeading: 'What you do NOT have to decide today',
+    pathways: {
+      immediateSafety: {
+        title: 'Immediate safety',
+        summary: ({ police, helpline }) =>
+          `If you are not safe right now, call ${police}: the police can order a violent partner out of your home, even if only their name is on the lease. You can also call ${helpline} for free, confidential advice, or go to a women’s shelter with a secret address without money or a police report.`,
+        notToday: 'You do not have to decide today whether to divorce, press criminal charges or move permanently.',
+      },
+      postSeparationChildren: {
+        title: 'Post-separation & children',
+        summary: () =>
+          'Children who see or hear violence have their own right to free victim support, and under joint parental authority you still decide everyday care alone. If handovers feel unsafe, you can ask a court or KESB for supervised handovers instead of facing your ex-partner alone.',
+        notToday: 'You do not have to renegotiate custody or answer hostile co-parenting messages tonight.',
+      },
+      moneyHousing: {
+        title: 'Money & housing',
+        summary: () =>
+          'Married spouses do not need permission to separate, and a judge can assign the family home to you even if the lease is only in your partner’s name. If court-ordered maintenance goes unpaid, your municipality’s Alimentenhilfe offers free collection and, for children, advance payments.',
+        notToday: 'You do not have to file for divorce or settle long-term finances today.',
+      },
+      residenceWork: {
+        title: 'Residence & work',
+        summary: () =>
+          'Since 1 January 2025, revised residence rules give survivors of domestic violence with B, L and F permits stronger protection, although solid documentation is needed. Your employer has no right to know your health details or that you experienced domestic violence.',
+        notToday: 'You do not have to resign from your job or sign immigration papers under pressure tonight.',
+      },
+    },
+    immediateSafetyEasy: ({ police, helpline }) => [
+      `Are you afraid right now? Call the police straight away: ${police}.`,
+      `Do you want free help without going to the police? Call ${helpline}. Day and night.`,
+    ],
+    mythsHeading: 'Common myths vs. what Swiss law generally says',
+    mythsIntro: 'Things people are sometimes told. General information, not legal advice.',
+    mythLabel: 'Common myth',
+    realityHeading: 'What Swiss law generally says — your situation may differ',
+    askLawyer: 'Ask your lawyer or Opferhilfe how this applies to you.',
+    statusesLabel: 'Review status of the cited sources',
+    myths: {
+      deportation: {
+        myth: '“If you leave me, you’ll be deported immediately.”',
+        reality: () =>
+          'Since 1 January 2025, revised residence rules protect survivors of domestic violence with B, L and F permits (and their children, and unmarried partners in hardship cases), regardless of how long the marriage lasted. Solid evidence is still needed, so it helps to contact FIZ or a migration lawyer early.',
+      },
+      jointCustodyVeto: {
+        myth: '“With joint custody, I can veto every doctor visit or haircut.”',
+        reality: () =>
+          'The parent who is caring for the child generally decides everyday and urgent matters alone. Joint agreement is generally needed only for major decisions, such as moving abroad or changing schools.',
+      },
+      oneYearApart: {
+        myth: '“After a year apart, the police can’t touch me anymore.”',
+        reality: () =>
+          'Serious offences such as coercion or sexual violence are generally prosecuted automatically. After a year apart, threats, assaults and persistent unwanted contact are still offences, but they are generally prosecuted only if a criminal complaint (Strafantrag) is filed within 3 months.',
+      },
+      leaseInMyName: {
+        myth: '“The lease is only in my name. Leave and you’re on the street.”',
+        reality: () =>
+          'In Zurich, the police can order a violent partner out of the home regardless of whose name is on the lease. In separation or divorce proceedings for married couples, courts generally assign the family home based on need and the children’s stability. Unmarried partners generally do not have the same long-term lease rights.',
+      },
+      supportNeedsCharges: {
+        myth: '“You can’t get victim support or a shelter without pressing charges.”',
+        reality: ({ helpline }) =>
+          `Free, anonymous counselling on ${helpline}, emergency aid from victim support (Soforthilfe) and admission to a women’s shelter generally do not require a police report (Strafanzeige).`,
+      },
+      noBruises: {
+        myth: '“Nothing counts without bruises.”',
+        reality: () =>
+          'Psychological violence, threats, coercion and persistent unwanted contact are generally recognised for police orders, civil protection orders, victim support and residence questions. Written notes and medical records are important.',
+      },
+      kesbTakesChildren: {
+        myth: '“I’ll report you to KESB and they’ll take the kids.”',
+        reality: () =>
+          'A report to KESB (Gefährdungsmeldung) is not proof of anything. KESB generally has to look into it objectively, hear you in person, let you see the file and act proportionately.',
+      },
+      maintenanceAndDebt: {
+        myth: '“I’ll stop paying maintenance and ruin your credit with debt collections.”',
+        reality: () =>
+          'Municipalities offer free help collecting maintenance, can block pension cash-outs and can advance child maintenance. Against an unjustified debt collection (Betreibung) you can object (Rechtsvorschlag) within 10 days, and later ask that it be hidden from third parties.',
+      },
+    },
+    directory: {
+      title: 'Support directory',
+      intro: 'Three different kinds of help. Each number is for something different.',
+      close: 'Close',
+      tiers: {
+        emergency: {
+          heading: 'Immediate life-threatening emergency',
+          intro: 'Police and ambulance dispatch. Call if someone is hurt or you are not safe right now.',
+        },
+        counselling: {
+          heading: 'Free, confidential 24/7 violence counselling',
+          intro: 'Not emergency dispatch. Someone listens, explains your options and helps you plan.',
+        },
+        support: {
+          heading: '24/7 emotional support & specialist services',
+          intro: 'For when everything feels like too much, or for help with shelter, residence or debt.',
+        },
+      },
+      website: 'Website',
+      websiteNote: 'Websites open in a new tab and will appear in your browser history.',
+      callPrepHeading: 'Preparing for a call?',
+      callPrepBody:
+        'The 1-page call prep card sums up your orders, dates and needs, so you do not have to tell everything again.',
+      openCallPrep: 'Open 1-Page Call Prep Card',
     },
   },
   labels: {

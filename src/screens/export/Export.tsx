@@ -74,8 +74,9 @@ function DossierBody({
  */
 export function Export() {
   const { t } = useT();
-  const { state } = useSession();
-  const [audience, setAudience] = useState<ExportAudience>('PoliceProsecutor');
+  const { state, dispatch } = useSession();
+  const audience = state.exportAudience;
+  const setAudience = (a: ExportAudience) => dispatch({ type: 'setExportAudience', audience: a });
   const [ticked, setTicked] = useState<ReadonlySet<SafetyStatusCode>>(new Set());
   const at = useMemo(() => clockNow(), []);
   const { vault } = state;

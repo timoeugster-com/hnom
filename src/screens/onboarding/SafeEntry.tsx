@@ -1,4 +1,5 @@
 import { DeleteEverything } from '../../components/DeleteEverything';
+import { EasyText } from '../../components/EasyLanguage';
 import { Button, Card, ScreenHeading } from '../../components/ui';
 import { getLegalConstant } from '../../data/legalConstants';
 import { useT } from '../../i18n';
@@ -19,16 +20,37 @@ export function SafeEntry() {
       )}
       <div>
         <ScreenHeading>{t.safeEntry.title}</ScreenHeading>
-        <p className="mt-2 text-oasis-slate">{t.safeEntry.intro}</p>
+        <div className="mt-2" data-testid="safe-entry-intro">
+          <EasyText
+            plain={<p className="text-oasis-slate">{t.safeEntry.intro}</p>}
+            easy={<p className="text-lg">{t.safeEntry.easy.intro}</p>}
+          />
+        </div>
       </div>
 
       <Card>
-        <h2 className="text-lg font-semibold">{t.safeEntry.deviceTitle}</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5">
-          {t.safeEntry.deviceItems.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <EasyText
+          plain={
+            <>
+              <h2 className="text-lg font-semibold">{t.safeEntry.deviceTitle}</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5">
+                {t.safeEntry.deviceItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          }
+          easy={
+            <>
+              <h2 className="text-lg font-semibold">{t.safeEntry.easy.deviceTitle}</h2>
+              <ul className="mt-3 list-disc space-y-3 pl-5 text-lg">
+                {t.safeEntry.easy.deviceItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          }
+        />
         <p className="mt-4 rounded-md bg-oasis-sand p-3 text-sm">
           {t.safeEntry.stalkerwareAdvice(dialNumberOf(helpline))}
         </p>

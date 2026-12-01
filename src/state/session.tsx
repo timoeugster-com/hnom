@@ -7,6 +7,7 @@ import { createContext, useContext, useMemo, useReducer, type Dispatch, type Rea
 import { DEFAULT_PERSONA } from '../data/demoPersonas';
 import { now } from '../lib/clock';
 import { generatePseudonym, generateRecoveryPhrase } from '../lib/demoIdentity';
+import type { ExportAudience } from '../types/schema';
 import { createVaultState, vaultReducer, type VaultAction, type VaultState } from './vault';
 
 export const ONBOARDING_SCREENS = ['safeEntry', 'signUp', 'recoveryCode', 'whoCanSee'] as const;
@@ -33,6 +34,8 @@ export interface SessionState {
   vault: VaultState;
   /** Calm one-off confirmation after "Seal & Close"; cleared on the next navigation. */
   justSealedId: string | null;
+  /** Selected export audience; kept across tab switches so other screens can open a specific export. */
+  exportAudience: ExportAudience;
 }
 
 export type SessionAction =
@@ -42,6 +45,9 @@ export type SessionAction =
   | { type: 'setRecoveryAcknowledged'; value: boolean }
   | { type: 'completeOnboarding' }
   | { type: 'setQuietMode'; value: boolean }
+  | { type: 'setExportAudience'; audience: ExportAudience }
+  /** Zero-history jump (React state only) to Export with the 1-Page Call Prep Card selected. */
+  | { type: 'openCallPrepCard' }
   | { type: 'vault'; action: VaultAction };
 
 export function createInitialSessionState(at: Date = now()): SessionState {
@@ -54,6 +60,7 @@ export function createInitialSessionState(at: Date = now()): SessionState {
     notificationsEnabled: false,
     vault: createVaultState(DEFAULT_PERSONA, at),
     justSealedId: null,
+    exportAudience: 'PoliceProsecutor',
   };
 }
 
@@ -77,6 +84,11 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       return { ...state, onboarded: true, screen: 'home' };
     case 'setQuietMode':
       return { ...state, quietMode: action.value };
+    case 'setExportAudience':
+      return { ...state, exportAudience: action.audience };
+    case 'openCallPrepCard':
+      if (!state.onboarded) return state;
+      return { ...state, screen: 'export', exportAudience: 'CallPrepCard', justSealedId: null };
     case 'vault': {
       const vault = vaultReducer(state.vault, action.action);
       if (vault === state.vault) return state;

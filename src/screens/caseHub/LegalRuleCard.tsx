@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Card, LegalRef } from '../../components/ui';
-import { getLegalConstant, type LegalConstantId } from '../../data/legalConstants';
+import { LegalAnchorList } from '../../components/legal/LegalAnchorList';
+import { Card } from '../../components/ui';
+import type { LegalConstantId } from '../../data/legalConstants';
 
 /**
  * Informational reference card: a calm intro plus cited legal constants, each
@@ -23,19 +24,7 @@ export function LegalRuleCard({
       <Card className="bg-oasis-sand">
         <h3 className="font-semibold">{heading}</h3>
         <p className="mt-1 text-sm text-oasis-slate">{intro}</p>
-        <ul className="mt-3 space-y-3">
-          {constantIds.map((id) => {
-            const c = getLegalConstant(id);
-            return (
-              <li key={id}>
-                <LegalRef constant={c} />
-                <p data-legal-ref={c.id} className="mt-1 text-sm">
-                  {c.valueOrRule}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+        <LegalAnchorList constantIds={constantIds} className="mt-3" />
       </Card>
     </section>
   );

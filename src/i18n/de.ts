@@ -47,6 +47,16 @@ export const de: Dictionary = {
       'Der Knopf «Schnell verlassen» oben ist immer da. Er ersetzt diese Seite durch eine Wetter-Seite. Der Browser-Verlauf wird dabei nicht gelöscht, darum ist ein privates bzw. Inkognito-Fenster sicherer.',
     start: 'Beginnen',
     wipedNotice: 'Alle Demo-Daten wurden gelöscht.',
+    easy: {
+      intro: 'Nehmen Sie sich Zeit. Sie müssen heute nichts entscheiden.',
+      deviceTitle: 'Ist Ihr Handy sicher?',
+      deviceItems: [
+        'Kennt eine andere Person Ihren Handy-Code? Dann kann diese Person die App vielleicht öffnen.',
+        'Teilen Sie ein iCloud-Konto oder ein Google-Konto? Dann sieht die andere Person vielleicht Ihre Fotos.',
+        'Manche Apps beobachten ein Handy heimlich. Das sind Spionage-Apps.',
+        'Wenn es geht: Nehmen Sie ein Handy, das nur Sie öffnen können.',
+      ],
+    },
   },
   signUp: {
     title: 'Ihr privater Name',
@@ -162,6 +172,17 @@ export const de: Dictionary = {
     step3: 'Bereit',
     sealAndClose: 'Versiegeln & schliessen',
     change: 'Ändern',
+    easy: {
+      intro: 'Das dauert etwa 15 Sekunden. Sortieren können Sie später. Oder nie.',
+      step1: 'Was möchten Sie speichern?',
+      inputs: {
+        ScreenshotOrFile: 'Ein Bild oder ein Dokument.',
+        VoiceMemo: 'Eine Sprach-Nachricht für Sie. Oder Ihre eigene Sprach-Notiz.',
+        QuickText: 'Ein paar Worte.',
+      },
+      step2: 'Wählen Sie ein Thema.',
+      step3: 'Speichern. Dann sind Sie fertig.',
+    },
   },
   voiceWarning: {
     title: 'Bevor Sie ein Sprachmemo hinzufügen',
@@ -463,10 +484,128 @@ export const de: Dictionary = {
         'Allgemeine Information zur kantonalen Bevorschussung. Fragen Sie die Alimentenhilfe oder Ihre Anwältin bzw. Ihren Anwalt, was für Sie gilt.',
     },
   },
-  placeholders: {
-    arrivesIn: (n) => `Dieser Bereich folgt in Pass ${n}.`,
-    screens: {
-      rights: { title: 'Rechte & Hilfe', body: 'Allgemeine Informationen und wo Sie Hilfe finden. Keine Rechtsberatung.' },
+  a11y: {
+    groupLabel: 'Anzeige-Optionen',
+    highContrast: 'Hoher Kontrast',
+    easyLanguage: 'Beispiel Leichte Sprache',
+    easyLanguageNote:
+      'Nur auf 3 Beispiel-Seiten: Einstieg, Schnell erfassen und erste Rechte-Karte. Vor einem Pilotversuch braucht es eine Prüfung durch Fachleute für Leichte Sprache.',
+    sampleBadge: 'Beispiel Leichte Sprache: muss noch geprüft werden',
+  },
+  rights: {
+    title: 'Rechte kennen & Hilfe finden',
+    intro:
+      'Allgemeine Informationen zum Schweizer und Zürcher Recht und wo Sie Hilfe finden. Nehmen Sie nur, was Sie heute brauchen.',
+    openDirectory: 'Hilfe-Verzeichnis öffnen',
+    pathwaysHeading: 'Vier Einstiege',
+    pathwaysIntro: 'Wählen Sie, was am besten passt. Sie können jederzeit aufhören.',
+    anchorsHeading: 'Woher das kommt',
+    notTodayHeading: 'Was Sie heute NICHT entscheiden müssen',
+    pathways: {
+      immediateSafety: {
+        title: 'Sofortige Sicherheit',
+        summary: ({ police, helpline }) =>
+          `Wenn Sie jetzt nicht sicher sind, rufen Sie ${police} an: Die Polizei kann eine gewalttätige Person aus der Wohnung weisen, auch wenn nur deren Name im Mietvertrag steht. Sie können auch gratis und vertraulich ${helpline} anrufen oder ohne Geld und ohne Polizei-Anzeige in ein Frauenhaus mit geheimer Adresse gehen.`,
+        notToday:
+          'Sie müssen heute nicht entscheiden, ob Sie sich scheiden lassen, Strafanzeige erstatten oder für immer umziehen.',
+      },
+      postSeparationChildren: {
+        title: 'Nach der Trennung & Kinder',
+        summary: () =>
+          'Kinder, die Gewalt sehen oder hören, haben ein eigenes Recht auf gratis Opferhilfe, und bei gemeinsamer elterlicher Sorge entscheiden Sie im Alltag trotzdem allein. Wenn Übergaben sich unsicher anfühlen, können Sie beim Gericht oder bei der KESB begleitete Übergaben beantragen, statt dem anderen Elternteil allein zu begegnen.',
+        notToday:
+          'Sie müssen heute Nacht weder die Obhut neu verhandeln noch auf feindselige Nachrichten zur Kinderbetreuung antworten.',
+      },
+      moneyHousing: {
+        title: 'Geld & Wohnen',
+        summary: () =>
+          'Verheiratete brauchen keine Erlaubnis, um sich zu trennen, und ein Gericht kann Ihnen die Familienwohnung zuweisen, auch wenn nur Ihr Partner bzw. Ihre Partnerin im Mietvertrag steht. Wird gerichtlich festgelegter Unterhalt nicht bezahlt, hilft die Alimentenhilfe der Gemeinde gratis beim Inkasso und zahlt für Kinder Vorschüsse.',
+        notToday: 'Sie müssen heute weder die Scheidung einreichen noch langfristige Finanzfragen regeln.',
+      },
+      residenceWork: {
+        title: 'Aufenthalt & Arbeit',
+        summary: () =>
+          'Seit dem 1. Januar 2025 schützen revidierte Aufenthaltsregeln Betroffene häuslicher Gewalt mit B-, L- und F-Bewilligung besser, gute Belege sind aber nötig. Ihr Arbeitgeber hat kein Recht, Ihre Gesundheitsdaten zu kennen oder zu erfahren, dass Sie häusliche Gewalt erlebt haben.',
+        notToday:
+          'Sie müssen heute Nacht weder Ihre Stelle kündigen noch unter Druck Papiere zum Aufenthalt unterschreiben.',
+      },
+    },
+    immediateSafetyEasy: ({ police, helpline }) => [
+      `Haben Sie jetzt Angst? Rufen Sie sofort die Polizei ${police} an.`,
+      `Für gratis Hilfe ohne Polizei-Anzeige rufen Sie Tag und Nacht ${helpline} an.`,
+    ],
+    mythsHeading: 'Verbreitete Irrtümer und was das Schweizer Recht grundsätzlich sagt',
+    mythsIntro: 'Sätze, die Betroffene manchmal hören. Allgemeine Information, keine Rechtsberatung.',
+    mythLabel: 'Verbreiteter Irrtum',
+    realityHeading: 'Was das Schweizer Recht grundsätzlich sagt – Ihre Situation kann anders sein',
+    askLawyer: 'Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, was für Sie gilt.',
+    statusesLabel: 'Prüfstatus der zitierten Quellen',
+    myths: {
+      deportation: {
+        myth: '«Wenn du mich verlässt, wirst du sofort ausgeschafft.»',
+        reality: () =>
+          'Seit dem 1. Januar 2025 schützen revidierte Aufenthaltsregeln Betroffene häuslicher Gewalt mit B-, L- und F-Bewilligung (auch Kinder und, in Härtefällen, Konkubinatspaare), unabhängig von der Dauer der Ehe. Gute Belege sind trotzdem nötig. Wenden Sie sich früh an FIZ oder eine Fachperson für Migrationsrecht.',
+      },
+      jointCustodyVeto: {
+        myth: '«Mit gemeinsamer Sorge kann ich jeden Arztbesuch und jeden Haarschnitt verbieten.»',
+        reality: () =>
+          'Der Elternteil, der das Kind gerade betreut, entscheidet Alltägliches und Dringendes grundsätzlich allein. Gemeinsam entscheiden müssen die Eltern grundsätzlich nur bei wichtigen Fragen, zum Beispiel bei einem Umzug ins Ausland oder einem Schulwechsel.',
+      },
+      oneYearApart: {
+        myth: '«Nach einem Jahr Trennung kann mir die Polizei nichts mehr.»',
+        reality: () =>
+          'Schwere Delikte wie Nötigung oder sexuelle Gewalt werden grundsätzlich von Amtes wegen verfolgt. Nach einem Jahr Trennung bleiben Drohungen, Angriffe und beharrliche unerwünschte Kontaktaufnahmen strafbar, werden aber grundsätzlich nur verfolgt, wenn innert 3 Monaten ein Strafantrag gestellt wird.',
+      },
+      leaseInMyName: {
+        myth: '«Der Mietvertrag läuft nur auf mich. Wenn du gehst, stehst du auf der Strasse.»',
+        reality: () =>
+          'Im Kanton Zürich kann die Polizei eine gewalttätige Person aus der Wohnung weisen, egal wer im Mietvertrag steht. Bei Eheschutz oder Scheidung weisen Gerichte die Familienwohnung grundsätzlich nach Bedarf und nach der Stabilität der Kinder zu. Unverheiratete Paare haben grundsätzlich nicht dieselben langfristigen Rechte am Mietvertrag.',
+      },
+      supportNeedsCharges: {
+        myth: '«Ohne Anzeige bekommst du keine Opferhilfe und keinen Platz im Frauenhaus.»',
+        reality: ({ helpline }) =>
+          `Gratis anonyme Beratung unter ${helpline}, Soforthilfe der Opferhilfe und die Aufnahme in ein Frauenhaus setzen grundsätzlich keine Strafanzeige voraus.`,
+      },
+      noBruises: {
+        myth: '«Ohne blaue Flecken zählt nichts.»',
+        reality: () =>
+          'Psychische Gewalt, Drohungen, Nötigung und beharrliche unerwünschte Kontaktaufnahmen sind grundsätzlich anerkannt: für Polizeimassnahmen, zivilrechtliche Schutzmassnahmen, Opferhilfe und Fragen zum Aufenthalt. Schriftliche Notizen und Arztberichte sind wichtig.',
+      },
+      kesbTakesChildren: {
+        myth: '«Ich melde dich der KESB, dann nehmen sie dir die Kinder weg.»',
+        reality: () =>
+          'Eine Gefährdungsmeldung an die KESB ist kein Beweis. Die KESB muss grundsätzlich sachlich abklären, Sie persönlich anhören, Ihnen Akteneinsicht geben und verhältnismässig handeln.',
+      },
+      maintenanceAndDebt: {
+        myth: '«Ich zahle keinen Unterhalt mehr und ruiniere dich mit Betreibungen.»',
+        reality: () =>
+          'Gemeinden helfen gratis beim Inkasso von Unterhalt, können Auszahlungen aus der Pensionskasse sperren lassen und Kinderunterhalt bevorschussen. Gegen eine ungerechtfertigte Betreibung können Sie innert 10 Tagen Rechtsvorschlag erheben und später verlangen, dass sie Dritten nicht mehr bekannt gegeben wird.',
+      },
+    },
+    directory: {
+      title: 'Hilfe-Verzeichnis',
+      intro: 'Drei verschiedene Arten von Hilfe. Jede Nummer ist für etwas anderes da.',
+      close: 'Schliessen',
+      tiers: {
+        emergency: {
+          heading: 'Akuter lebensbedrohlicher Notfall',
+          intro: 'Polizei und Sanität. Rufen Sie an, wenn jemand verletzt ist oder Sie jetzt nicht sicher sind.',
+        },
+        counselling: {
+          heading: 'Gratis, vertrauliche Beratung bei Gewalt, rund um die Uhr',
+          intro: 'Kein Notruf. Jemand hört zu, erklärt Ihre Möglichkeiten und hilft beim Planen.',
+        },
+        support: {
+          heading: 'Emotionale Unterstützung rund um die Uhr & Fachstellen',
+          intro: 'Wenn Ihnen alles zu viel wird, oder bei Fragen zu Frauenhaus, Aufenthalt oder Schulden.',
+        },
+      },
+      website: 'Website',
+      websiteNote: 'Websites öffnen sich in einem neuen Tab und erscheinen im Browser-Verlauf.',
+      callPrepHeading: 'Bereiten Sie einen Anruf vor?',
+      callPrepBody:
+        'Die 1-seitige Gesprächsvorbereitung fasst Verfügungen, Daten und Bedürfnisse zusammen, damit Sie nicht alles noch einmal erzählen müssen.',
+      openCallPrep: '1-seitige Gesprächsvorbereitung öffnen',
     },
   },
   labels: {

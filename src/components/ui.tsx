@@ -97,4 +97,39 @@ export function LegalRef({ constant }: { constant: LegalConstant }) {
   );
 }
 
+/** Accessible on/off switch (role="switch"), at least 44 px tall. */
+export function Switch({
+  checked,
+  onChange,
+  label,
+  describedBy,
+  testId,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  describedBy?: string;
+  testId?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      aria-describedby={describedBy}
+      data-testid={testId}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-11 w-16 shrink-0 items-center rounded-full border border-oasis-slate transition-colors ${FOCUS} ${
+        checked ? 'bg-oasis-sage-700' : 'bg-oasis-sand'
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`inline-block h-8 w-8 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-7' : 'translate-x-1'}`}
+      />
+    </button>
+  );
+}
+
 export const focusRing = FOCUS;
