@@ -4,8 +4,11 @@ import { RecoveryCode } from '../../screens/onboarding/RecoveryCode';
 import { SafeEntry } from '../../screens/onboarding/SafeEntry';
 import { SignUp } from '../../screens/onboarding/SignUp';
 import { WhoCanSee } from '../../screens/onboarding/WhoCanSee';
+import { Capture } from '../../screens/capture/Capture';
 import { PassPlaceholder } from '../../screens/PassPlaceholder';
+import { PatternView } from '../../screens/patterns/PatternView';
 import { Settings } from '../../screens/Settings';
+import { Vault } from '../../screens/vault/Vault';
 import { useSession, type Screen } from '../../state/session';
 import { EmergencyStrip } from './EmergencyStrip';
 import { TabNav } from './TabNav';
@@ -26,7 +29,11 @@ function ScreenView({ screen }: { screen: Screen }) {
     case 'settings':
       return <Settings />;
     case 'capture':
+      return <Capture />;
     case 'timeline':
+      return <Vault />;
+    case 'patterns':
+      return <PatternView />;
     case 'export':
     case 'caseHub':
     case 'rights':

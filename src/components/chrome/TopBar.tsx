@@ -2,6 +2,7 @@ import { useT } from '../../i18n';
 import { quickExit } from '../../safety/quickExit';
 import { LANGUAGE_CODES } from '../../types/schema';
 import { focusRing } from '../ui';
+import { PersonaSwitcher } from './PersonaSwitcher';
 
 /** Subtle Demo banner. The only role="note" on the page. */
 export function DemoBanner() {
@@ -43,12 +44,18 @@ function LanguageSwitcher() {
   );
 }
 
-/** Sticky bar with language switch and the always-available Quick-Exit button. */
+/**
+ * Sticky bar with language switch and the always-available Quick-Exit button.
+ * z-40 keeps it above modal overlays (z-30) so Quick exit is always reachable.
+ */
 export function TopBar() {
   const { t } = useT();
   return (
-    <div className="sticky top-0 z-10 border-b border-oasis-line bg-oasis-paper/95 backdrop-blur">
-      <DemoBanner />
+    <div className="sticky top-0 z-40 border-b border-oasis-line bg-oasis-paper/95 backdrop-blur">
+      <div className="bg-oasis-sage-100 pb-1">
+        <DemoBanner />
+        <PersonaSwitcher />
+      </div>
       <div className="mx-auto flex max-w-3xl items-start justify-between gap-4 px-4 py-2">
         <LanguageSwitcher />
         <div className="flex max-w-xs flex-col items-end gap-1 text-right">

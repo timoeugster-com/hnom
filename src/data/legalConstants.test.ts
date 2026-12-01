@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { VERIFICATION_STATUSES } from '../types/schema';
-import { LEGAL_CATEGORIES, LEGAL_CONSTANTS, getLegalConstant } from './legalConstants';
+import { LEGAL_CATEGORIES, LEGAL_CONSTANTS, getLegalConstant, type LegalConstant } from './legalConstants';
 import { renderLegalReviewTable } from './legalReviewTable';
 
 /** Only items the Product Bible explicitly marks [verified]. Change only with a source. */
@@ -92,5 +92,22 @@ describe('docs/LEGAL_REVIEW_TABLE.md', () => {
   it('lists every entry id', () => {
     const md = renderLegalReviewTable();
     for (const c of LEGAL_CONSTANTS) expect(md).toContain(`\`${c.id}\``);
+  });
+
+  it('includes the exact UI wording (dialNumber, shortEn, shortDe) in each entry row', () => {
+    const rows = renderLegalReviewTable().split('\n');
+    const withUiText = LEGAL_CONSTANTS.filter(
+      (c: LegalConstant) => c.dialNumber !== undefined || c.shortEn !== undefined || c.shortDe !== undefined,
+    );
+    expect(withUiText.map((c) => c.id)).toEqual(
+      expect.arrayContaining(['EMERGENCY_POLICE', 'EMERGENCY_AMBULANCE', 'HELPLINE_OHG_142', 'AUDIO_BAN_179TER']),
+    );
+    for (const c of withUiText as readonly LegalConstant[]) {
+      const line = rows.find((r) => r.includes(`\`${c.id}\``));
+      expect(line).toBeDefined();
+      if (c.dialNumber) expect(line).toContain(`**${c.dialNumber}**`);
+      if (c.shortEn) expect(line).toContain(c.shortEn.replace(/\|/g, '\\|'));
+      if (c.shortDe) expect(line).toContain(c.shortDe.replace(/\|/g, '\\|'));
+    }
   });
 });

@@ -247,6 +247,10 @@ export const LEGAL_CONSTANTS = [
     sourceUrl: null,
     sourceRef: 'Foundational §3',
     notes: 'Triggers the blocking warning modal before any simulated voice upload.',
+    shortEn:
+      'Art. 179ter StGB: secretly recording a private conversation without everyone’s consent is generally punishable in Switzerland.',
+    shortDe:
+      'Art. 179ter StGB: Ein privates Gespräch heimlich ohne Zustimmung aller aufzunehmen, ist in der Schweiz grundsätzlich strafbar.',
   },
   {
     id: 'PSYCHOLOGICAL_VIOLENCE_RECOGNISED',
@@ -595,6 +599,9 @@ export const LEGAL_CONSTANTS = [
     lastVerified: null,
     sourceUrl: null,
     sourceRef: 'Product Bible Block 4 (Civil Court export)',
+    shortEn: 'Art. 129 ZPO: courts work in their official language; foreign-language exhibits may need a translation.',
+    shortDe:
+      'Art. 129 ZPO: Gerichte arbeiten in ihrer Amtssprache; fremdsprachige Beweisstücke brauchen eventuell eine Übersetzung.',
   },
   {
     id: 'OPEN_EDITIONSPFLICHT_TRIAGE_NOTES',

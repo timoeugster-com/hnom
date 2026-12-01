@@ -29,6 +29,15 @@ function cell(value: string | null | undefined): string {
   return value.replace(/\r?\n/g, ' ').replace(/\|/g, '\\|').trim();
 }
 
+/** What the UI actually shows for this entry: dial number and short EN / DE lines. */
+function shownInUi(entry: LegalConstant): string {
+  const parts: string[] = [];
+  if (entry.dialNumber) parts.push(`**${cell(entry.dialNumber)}**`);
+  if (entry.shortEn) parts.push(cell(entry.shortEn));
+  if (entry.shortDe) parts.push(`*${cell(entry.shortDe)}*`);
+  return parts.length > 0 ? parts.join('<br>') : '—';
+}
+
 function row(entry: LegalConstant, index: number): string {
   const source = entry.sourceUrl ? `${entry.sourceRef}<br>${entry.sourceUrl}` : entry.sourceRef;
   const value = entry.notes ? `${entry.valueOrRule}<br>*Note: ${entry.notes}*` : entry.valueOrRule;
@@ -38,6 +47,7 @@ function row(entry: LegalConstant, index: number): string {
     `\`${entry.id}\``,
     `${cell(entry.labelEn)}<br>*${cell(entry.labelDe)}*`,
     cell(value),
+    shownInUi(entry),
     STATUS_TEXT[entry.status],
     entry.jurisdiction,
     cell(source),
@@ -60,7 +70,7 @@ export function renderLegalReviewTable(constants: readonly LegalConstant[] = LEG
     '',
     '## How to review',
     '',
-    '1. Read each row\'s **Value / rule** in plain language.',
+    '1. Read each row\'s **Value / rule** in plain language. Where a row has **Shown in UI** text, that is the exact number and one-line wording users see in the app: please check it as well.',
     '2. Write in **Reviewer comment** whether it is correct, needs rewording, or should be removed. Please give the correct wording, figure or statutory anchor where something is wrong, and note if the in-force date has changed.',
     '3. Where you confirm an entry, add the date you checked it. We will set its status to `verified` and record that date in `lastVerified`.',
     '',
@@ -88,8 +98,8 @@ export function renderLegalReviewTable(constants: readonly LegalConstant[] = LEG
     lines.push(
       `## ${CATEGORY_TITLES[category]}`,
       '',
-      '| # | ID | Label (EN / *DE*) | Value / rule | Status | Scope | Source | Last verified | Reviewer comment |',
-      '| ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |',
+      '| # | ID | Label (EN / *DE*) | Value / rule | Shown in UI (dial / short EN / *short DE*) | Status | Scope | Source | Last verified | Reviewer comment |',
+      '| ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |',
     );
     for (const entry of entries) {
       index += 1;

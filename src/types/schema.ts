@@ -42,8 +42,27 @@ export const CAPTURE_CATEGORIES = [
 ] as const;
 export type CaptureCategory = (typeof CAPTURE_CATEGORIES)[number];
 
-export const EVIDENCE_STAGES = ['RawInbox', 'CuratedTimeline'] as const;
+/** The three simulated inputs offered by 15-second capture. */
+export const CAPTURE_INPUTS = ['ScreenshotOrFile', 'VoiceMemo', 'QuickText'] as const;
+export type CaptureInput = (typeof CAPTURE_INPUTS)[number];
+
+/**
+ * Where an item lives. Everything enters `RawInbox`; a triage decision moves it:
+ * Include in Dossier → CuratedTimeline, Keep for Pattern Count Only → PatternOnly,
+ * Archive (Low Friction) → Archived. Nothing is ever deleted by triage.
+ */
+export const EVIDENCE_STAGES = ['RawInbox', 'CuratedTimeline', 'PatternOnly', 'Archived'] as const;
 export type EvidenceStage = (typeof EVIDENCE_STAGES)[number];
+
+export const TRIAGE_DECISIONS = ['IncludeInDossier', 'PatternCountOnly', 'Archive'] as const;
+export type TriageDecision = (typeof TRIAGE_DECISIONS)[number];
+
+/** Neutral contact channel used for objective pattern counts. No severity field exists. */
+export const CONTACT_CHANNELS = ['Message', 'Call', 'VoiceMessage', 'HandoverChange'] as const;
+export type ContactChannel = (typeof CONTACT_CHANNELS)[number];
+
+export const CONTEXT_NOTE_KINDS = ['General', 'ObjectiveFacts', 'DailyLifeImpact'] as const;
+export type ContextNoteKind = (typeof CONTEXT_NOTE_KINDS)[number];
 
 /** Neutral, observable description of what a timeline entry records. */
 export const TIMELINE_ENTRY_TYPES = [
@@ -86,11 +105,25 @@ export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
 // Evidence
 // ---------------------------------------------------------------------------
 
-/** A dated note appended to an item. Originals are never edited in place. */
-export interface Addendum {
+/** Text in each UI language (for fixture summaries; never for originals). */
+export type Localized = Readonly<Record<LanguageCode, string>>;
+
+/** A dated, immutable note appended to an item. Originals are never edited in place. */
+export interface ContextNote {
   readonly id: DemoId;
   readonly createdAt: IsoDateTime;
   readonly text: string;
+  readonly kind: ContextNoteKind;
+}
+
+/** Older name for a dated note; kept for timeline events. */
+export type Addendum = ContextNote;
+
+/** One objective contact event used only for counts and times. */
+export interface PatternEvent {
+  readonly id: DemoId;
+  readonly occurredAt: IsoDateTime;
+  readonly channel: ContactChannel;
 }
 
 /** The original exhibit exactly as captured. Immutable by type. */
@@ -129,13 +162,17 @@ export interface EvidenceItem {
   /** When the item entered the app. */
   readonly uploadedAt: IsoDateTime;
   readonly original: EvidenceOriginal;
-  readonly addenda: readonly Addendum[];
-  readonly draftTranslation?: DraftTranslation;
-  readonly simulatedSeal?: SimulatedSeal;
+  /** Calm, neutral description shown beside (blurred) previews. */
+  readonly summary?: Localized;
+  /** Dated, append-only notes. The original is never changed. */
+  readonly contextNotes: readonly ContextNote[];
+  /** One draft per UI language, shown beside the untouched original. */
+  readonly draftTranslations?: readonly DraftTranslation[];
+  readonly simulatedSeal: SimulatedSeal;
   /** Voice items only: user acknowledged the Art. 179ter StGB recording warning. */
   readonly voiceConsentWarningAcknowledged?: boolean;
-  /** Optional neutral context written by the user. */
-  readonly contextNote?: string;
+  /** If set, this item also counts in Pattern View. */
+  readonly patternChannel?: ContactChannel;
 }
 
 // ---------------------------------------------------------------------------

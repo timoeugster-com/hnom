@@ -1,15 +1,21 @@
-import { initialSessionState, sessionReducer } from './session';
+import { createInitialSessionState, sessionReducer } from './session';
+import { vaultActions } from './vault';
+
+const initialSessionState = createInitialSessionState(new Date('2026-11-30T12:00:00'));
 
 describe('sessionReducer', () => {
-  it('starts at Safe Entry with no profile, Quiet Mode off and notifications off', () => {
-    expect(initialSessionState).toEqual({
+  it('starts at Safe Entry with no profile, Quiet Mode off, notifications off and persona A', () => {
+    const { vault, ...rest } = initialSessionState;
+    expect(rest).toEqual({
       screen: 'safeEntry',
       onboarded: false,
       profile: null,
       recoveryAcknowledged: false,
       quietMode: false,
       notificationsEnabled: false,
+      justSealedId: null,
     });
+    expect(vault.personaId).toBe('A');
   });
 
   it('creates a pseudonymous profile with an 8-word phrase and no personal fields', () => {
@@ -36,5 +42,18 @@ describe('sessionReducer', () => {
     const s = sessionReducer(initialSessionState, { type: 'completeOnboarding' });
     expect(s.onboarded).toBe(true);
     expect(s.screen).toBe('home');
+  });
+
+  it('Seal & Close returns to Home with a one-off confirmation that clears on navigation', () => {
+    const onCapture = sessionReducer(sessionReducer(initialSessionState, { type: 'completeOnboarding' }), {
+      type: 'navigate',
+      screen: 'capture',
+    });
+    const action = vaultActions.capture('QuickText', 'MessageOrContact');
+    if (action.type !== 'capture') throw new Error('expected a capture action');
+    const sealed = sessionReducer(onCapture, { type: 'vault', action });
+    expect(sealed.screen).toBe('home');
+    expect(sealed.justSealedId).toBe(action.id);
+    expect(sessionReducer(sealed, { type: 'navigate', screen: 'timeline' }).justSealedId).toBeNull();
   });
 });

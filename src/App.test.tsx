@@ -180,7 +180,7 @@ describe('Quiet Mode', () => {
 
     fireEvent.click(screen.getByRole('switch', { name: en.home.quietModeLabel }));
     expect(screen.queryByTestId('activity-cards')).toBeNull();
-    expect(screen.queryByText(en.home.activity.messageLogged.title)).toBeNull();
+    expect(screen.queryByTestId('inbox-waiting')).toBeNull();
     expect(screen.getByTestId('quiet-card')).toBeInTheDocument();
     expect(screen.getByTestId('reminders')).toHaveTextContent(en.home.reminders.complaintWindow.title);
   });

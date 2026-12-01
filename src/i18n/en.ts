@@ -1,20 +1,31 @@
-import type { DemoActivityCode, DemoReminderCode } from '../data/demoHome';
+import type { ContactRole, DemoReminderCode, PersonaId } from '../data/demoPersonas';
+import type { DayPart } from '../lib/patterns';
 import type { AppScreen } from '../state/session';
 import type {
   AgencyType,
   CaptureCategory,
+  CaptureInput,
+  ContactChannel,
+  ContextNoteKind,
   DecisionScope,
   EvidenceKind,
   EvidenceStage,
   ExportAudience,
   TimelineEntryType,
+  TriageDecision,
   VerificationStatus,
 } from '../types/schema';
 
-type PlaceholderScreen = Exclude<AppScreen, 'home' | 'settings'>;
+export type PlaceholderScreen = Exclude<AppScreen, 'home' | 'settings' | 'capture' | 'timeline' | 'patterns'>;
 interface TitleBody {
   title: string;
   body: string;
+}
+
+export interface ReminderParams {
+  /** Already formatted for the UI language. */
+  date: string;
+  caseRef: string;
 }
 
 /**
@@ -80,12 +91,125 @@ export interface Dictionary {
     quietModeLabel: string;
     quietModeHint: string;
     quietCard: TitleBody;
+    quickCapture: string;
+    sealedStatus: string;
     activityHeading: string;
-    activity: Record<DemoActivityCode, TitleBody>;
+    inboxWaiting: (count: number) => string;
+    openVault: string;
     remindersHeading: string;
     remindersNote: string;
-    reminders: Record<DemoReminderCode, TitleBody>;
+    reminders: Record<DemoReminderCode, { title: string; body: (p: ReminderParams) => string }>;
+    caseRefsHeading: string;
+    contactsHeading: string;
+    contactRoles: Record<ContactRole, string>;
+    maintenanceTitle: string;
+    maintenanceBody: (period: string, due: string, received: string) => string;
+    maintenanceNote: string;
     privacyLink: string;
+  };
+  persona: {
+    groupLabel: string;
+    names: Record<PersonaId, string>;
+    descriptions: Record<PersonaId, string>;
+    switchNote: string;
+  };
+  capture: {
+    title: string;
+    intro: string;
+    simulatedNote: string;
+    step1: string;
+    inputs: Record<CaptureInput, TitleBody>;
+    step2: string;
+    quickTextLabel: string;
+    quickTextHint: string;
+    step3: string;
+    sealAndClose: string;
+    change: string;
+  };
+  voiceWarning: {
+    title: string;
+    body: string;
+    legalIntro: string;
+    confirm: string;
+    cancel: string;
+  };
+  seal: {
+    title: string;
+    disclaimer: string;
+    fingerprint: string;
+    sealedAt: string;
+  };
+  vault: {
+    title: string;
+    intro: string;
+    rawInboxHeading: string;
+    curatedHeading: string;
+    otherHeading: string;
+    inboxEmpty: string;
+    curatedEmpty: string;
+    startTriage: string;
+    triageNote: (max: number) => string;
+    open: (summary: string) => string;
+    back: string;
+    capturedAt: string;
+    uploadedAt: string;
+    voiceAck: string;
+    detailHeading: string;
+    fileName: string;
+  };
+  triage: {
+    title: string;
+    progress: (index: number, total: number) => string;
+    stop: string;
+    decisionsLabel: string;
+    decisions: Record<TriageDecision, TitleBody>;
+    objectiveFactsLabel: string;
+    dailyLifeImpactLabel: string;
+    optional: string;
+    doneTitle: string;
+    doneBody: string;
+    backToVault: string;
+  };
+  media: {
+    blurredNote: (days: number) => string;
+    show: string;
+    hide: string;
+    previewLabel: (summary: string) => string;
+    audioLabel: string;
+  };
+  translation: {
+    heading: string;
+    original: (language: string) => string;
+    draft: (language: string) => string;
+    watermark: string;
+  };
+  notes: {
+    heading: string;
+    intro: string;
+    empty: string;
+    addLabel: string;
+    kindLabel: string;
+    add: string;
+    kinds: Record<ContextNoteKind, string>;
+  };
+  patterns: {
+    title: string;
+    intro: string;
+    windowNote: (weeks: number) => string;
+    totalLine: (total: number) => string;
+    firstLastWeek: (first: number, last: number) => string;
+    weeklyHeading: string;
+    weeklyTotalHeading: string;
+    hourHeading: string;
+    dayPartHeading: string;
+    dayParts: Record<DayPart, string>;
+    channels: Record<ContactChannel, string>;
+    weekOf: (date: string) => string;
+    hourOf: (hour: string) => string;
+    countHeader: string;
+    periodHeader: string;
+    showTable: string;
+    hideTable: string;
   };
   settings: {
     title: string;
@@ -141,8 +265,9 @@ export const en: Dictionary = {
   },
   tabs: {
     home: 'Home',
-    capture: 'Capture & Vault',
-    timeline: 'Timeline & Patterns',
+    capture: 'Capture',
+    timeline: 'Evidence Vault',
+    patterns: 'Patterns',
     export: 'Export',
     caseHub: 'Case Hub & Trackers',
     rights: 'Rights & Support',
@@ -218,25 +343,158 @@ export const en: Dictionary = {
       title: 'Everything is saved',
       body: 'Your items are stored and waiting. You can look at them whenever you feel ready.',
     },
+    quickCapture: 'Quick capture',
+    sealedStatus: 'Sealed into your Raw Inbox. Nothing else is needed now.',
     activityHeading: 'Recently saved',
-    activity: {
-      messageLogged: { title: 'Message saved to Raw Inbox', body: 'Captured yesterday evening. Not yet sorted.' },
-      handoverNote: { title: 'Handover note saved', body: 'Saturday handover. Not yet sorted.' },
-      letterFiled: { title: 'Letter from an authority saved', body: 'Photo of a letter. Not yet sorted.' },
-    },
+    inboxWaiting: (n) =>
+      n === 0 ? 'Your Raw Inbox is empty.' : n === 1 ? '1 item is waiting in your Raw Inbox. No rush.' : `${n} items are waiting in your Raw Inbox. No rush.`,
+    openVault: 'Open Evidence Vault',
     remindersHeading: 'Reminders',
     remindersNote: 'Shown in the app only. No push messages.',
     reminders: {
       complaintWindow: {
         title: 'Complaint deadlines',
-        body: 'Some offences are only prosecuted if a criminal complaint (Strafantrag) is filed within a set time. Ask your lawyer or Opferhilfe how this applies to you.',
+        body: () =>
+          'Some offences are only prosecuted if a criminal complaint (Strafantrag) is filed within a set time. Ask your lawyer or Opferhilfe how this applies to you.',
       },
       counsellingAppointment: {
         title: 'Counselling appointment (fictional)',
-        body: 'Thursday morning at the counselling centre.',
+        body: ({ date }) => `${date}, in the morning at the counselling centre.`,
+      },
+      hearingPrep: {
+        title: 'Court hearing (fictional)',
+        body: ({ date, caseRef }) =>
+          `${date}, case ${caseRef}. Your lawyer can help you decide which items to bring.`,
       },
     },
+    caseRefsHeading: 'Case references (fictional)',
+    contactsHeading: 'Your contacts (fictional)',
+    contactRoles: { Lawyer: 'Lawyer', Counsellor: 'Counselling', TrustedPerson: 'Trusted person' },
+    maintenanceTitle: 'Maintenance note (fictional)',
+    maintenanceBody: (period, due, received) => `${period}: ${received} received of ${due} agreed.`,
+    maintenanceNote: 'The full maintenance tracker arrives in a later pass.',
     privacyLink: 'Who can see this?',
+  },
+  persona: {
+    groupLabel: 'Demo persona',
+    names: { A: 'A: Ex-partner contact', B: 'B: Co-parenting' },
+    descriptions: {
+      A: 'Fictional: unmarried ex-partner, no children, repeated unwanted contact.',
+      B: 'Fictional: separated parents in Zurich, care and maintenance questions.',
+    },
+    switchNote: 'Switching loads that persona’s fictional data and clears anything captured in this session.',
+  },
+  capture: {
+    title: 'Quick capture',
+    intro: 'About 15 seconds. You can sort it later, or never.',
+    simulatedNote: 'Simulated: this demo never opens your camera, microphone or files.',
+    step1: 'What are you saving?',
+    inputs: {
+      ScreenshotOrFile: { title: 'Screenshot / File', body: 'A picture of a message, a photo or a document.' },
+      VoiceMemo: { title: 'Voice memo', body: 'A voicemail you received or your own spoken note.' },
+      QuickText: { title: 'Quick text', body: 'A few words about what happened.' },
+    },
+    step2: 'Which area fits best?',
+    quickTextLabel: 'Short note (optional)',
+    quickTextHint: 'You can leave this empty. The time is added automatically.',
+    step3: 'Ready',
+    sealAndClose: 'Seal & Close',
+    change: 'Change',
+  },
+  voiceWarning: {
+    title: 'Before you add a voice memo',
+    body: 'Secretly recording someone else’s private conversation can itself be a criminal offence in Switzerland. A voicemail left for you, or your own spoken note, is different. If you are unsure, please talk to a lawyer or Opferhilfe before adding a recording.',
+    legalIntro: 'General information, not legal advice:',
+    confirm: 'I understand, continue',
+    cancel: 'Go back',
+  },
+  seal: {
+    title: 'Simulated seal (ZertES / eIDAS style)',
+    disclaimer: 'Proves file existence and integrity from upload time only, not authenticity prior to upload.',
+    fingerprint: 'Demo fingerprint',
+    sealedAt: 'Sealed at',
+  },
+  vault: {
+    title: 'Evidence Vault',
+    intro: 'New items wait in the Raw Inbox until you decide what to do with them. Originals are never changed.',
+    rawInboxHeading: 'Raw Inbox',
+    curatedHeading: 'Curated Timeline',
+    otherHeading: 'Pattern-only and archived',
+    inboxEmpty: 'Nothing is waiting. That is fine.',
+    curatedEmpty: 'Nothing here yet.',
+    startTriage: 'Start a short sorting session',
+    triageNote: (max) => `Up to ${max} items, then a pause. You can stop at any time.`,
+    open: (summary) => `Open: ${summary}`,
+    back: 'Back to the vault',
+    capturedAt: 'Captured',
+    uploadedAt: 'Saved in the app',
+    voiceAck: 'The recording warning was acknowledged before this was added.',
+    detailHeading: 'Item details',
+    fileName: 'File name',
+  },
+  triage: {
+    title: 'Sorting session',
+    progress: (i, n) => `Item ${i} of ${n}`,
+    stop: 'Stop for now',
+    decisionsLabel: 'What should happen with this item?',
+    decisions: {
+      IncludeInDossier: { title: 'Include in dossier', body: 'Moves it to your Curated Timeline.' },
+      PatternCountOnly: { title: 'Keep for pattern count only', body: 'Counted in Patterns, not shown in the timeline.' },
+      Archive: { title: 'Archive', body: 'Kept safely out of view. Nothing is deleted.' },
+    },
+    objectiveFactsLabel: 'What happened (facts only)',
+    dailyLifeImpactLabel: 'How it affected your day',
+    optional: 'optional',
+    doneTitle: 'Session finished',
+    doneBody: 'That is enough for now. Nothing else needs a decision tonight.',
+    backToVault: 'Back to the vault',
+  },
+  media: {
+    blurredNote: (days) => `Preview softened because this item is older than ${days} days.`,
+    show: 'Show preview',
+    hide: 'Soften preview again',
+    previewLabel: (summary) => `Simulated preview: ${summary}`,
+    audioLabel: 'Simulated audio. There is no playback in this demo.',
+  },
+  translation: {
+    heading: 'Original and draft translation',
+    original: (language) => `Original (${language}), never changed`,
+    draft: (language) => `Draft translation (${language})`,
+    watermark: 'Unbeglaubigte Arbeitsübersetzung / Uncertified Draft — For Triage Only',
+  },
+  notes: {
+    heading: 'Context notes',
+    intro: 'Each note is dated and added below the original. It never changes the original.',
+    empty: 'No notes yet.',
+    addLabel: 'New context note',
+    kindLabel: 'Type of note',
+    add: 'Add dated note',
+    kinds: { General: 'General note', ObjectiveFacts: 'Facts', DailyLifeImpact: 'Effect on daily life' },
+  },
+  patterns: {
+    title: 'Patterns',
+    intro: 'Counts and times only. This view does not interpret what they mean. Your lawyer or Opferhilfe can help with that.',
+    windowNote: (weeks) =>
+      `Last ${weeks} weeks: your contact log plus items you chose to include or count.`,
+    totalLine: (n) => `${n} logged contacts in this period.`,
+    firstLastWeek: (first, last) => `Oldest week: ${first}. Most recent week: ${last}.`,
+    weeklyHeading: 'Contacts per week',
+    weeklyTotalHeading: 'Weekly total over time',
+    hourHeading: 'Time of day',
+    dayPartHeading: 'By part of the day',
+    dayParts: {
+      Morning: 'Morning (06:00–12:00)',
+      Afternoon: 'Afternoon (12:00–18:00)',
+      Evening: 'Evening (18:00–22:00)',
+      Night: 'Night (22:00–06:00)',
+    },
+    channels: { Message: 'Messages', Call: 'Calls', VoiceMessage: 'Voicemails', HandoverChange: 'Handover changes' },
+    weekOf: (date) => `Week from ${date}`,
+    hourOf: (hour) => `${hour}:00`,
+    countHeader: 'Count',
+    periodHeader: 'Period',
+    showTable: 'Show the numbers as a table',
+    hideTable: 'Hide the table',
   },
   settings: {
     title: 'Safety & Settings',
@@ -258,8 +516,6 @@ export const en: Dictionary = {
   placeholders: {
     arrivesIn: (n) => `This section arrives in Pass ${n}.`,
     screens: {
-      capture: { title: 'Capture & Vault', body: 'Save a message, photo, file or note in about 15 seconds.' },
-      timeline: { title: 'Timeline & Patterns', body: 'Sort saved items into a calm, factual timeline.' },
       export: { title: 'Export', body: 'Prepare a print view for a specific authority or support service.' },
       caseHub: { title: 'Case Hub & Trackers', body: 'Keep authorities, case numbers and co-parenting notes in one place.' },
       rights: { title: 'Rights & Support', body: 'General information and where to find help. Not legal advice.' },
@@ -274,7 +530,12 @@ export const en: Dictionary = {
       AuthorityOrOrder: 'Authority / Order',
       SafetyOrPhysical: 'Safety / Physical',
     },
-    evidenceStage: { RawInbox: 'Raw Inbox', CuratedTimeline: 'Curated Timeline' },
+    evidenceStage: {
+      RawInbox: 'Raw Inbox',
+      CuratedTimeline: 'Curated Timeline',
+      PatternOnly: 'Pattern count only',
+      Archived: 'Archived',
+    },
     timelineEntryType: {
       ContactByOtherParty: 'Contact by other party',
       FilingByOtherParty: 'Filing by other party',

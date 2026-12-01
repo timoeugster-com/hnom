@@ -1,12 +1,10 @@
 import { Card, ScreenHeading, SimulatedBadge } from '../components/ui';
 import { useT } from '../i18n';
-import type { AppScreen } from '../state/session';
+import type { PlaceholderScreen } from '../i18n/en';
 
-export type PlaceholderScreen = Exclude<AppScreen, 'home' | 'settings'>;
+export type { PlaceholderScreen };
 
 const PASS_FOR: Record<PlaceholderScreen, number> = {
-  capture: 2,
-  timeline: 2,
   export: 3,
   caseHub: 4,
   rights: 5,
