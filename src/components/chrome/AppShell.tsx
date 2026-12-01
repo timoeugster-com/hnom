@@ -5,6 +5,7 @@ import { SafeEntry } from '../../screens/onboarding/SafeEntry';
 import { SignUp } from '../../screens/onboarding/SignUp';
 import { WhoCanSee } from '../../screens/onboarding/WhoCanSee';
 import { Capture } from '../../screens/capture/Capture';
+import { Export } from '../../screens/export/Export';
 import { PassPlaceholder } from '../../screens/PassPlaceholder';
 import { PatternView } from '../../screens/patterns/PatternView';
 import { Settings } from '../../screens/Settings';
@@ -35,6 +36,7 @@ function ScreenView({ screen }: { screen: Screen }) {
     case 'patterns':
       return <PatternView />;
     case 'export':
+      return <Export />;
     case 'caseHub':
     case 'rights':
       return <PassPlaceholder screen={screen} />;
@@ -46,8 +48,9 @@ export function AppShell() {
   const { lang } = useT();
   const { state } = useSession();
   return (
-    <div lang={lang} className="min-h-screen bg-oasis-paper text-oasis-ink">
-      <header>
+    <div lang={lang} className="app-root min-h-screen bg-oasis-paper text-oasis-ink">
+      {/* App chrome (Demo banner, persona switcher, Quick-Exit, nav) is never printed. */}
+      <header data-print-hide>
         <TopBar />
         <EmergencyStrip />
         {state.onboarded && <TabNav />}

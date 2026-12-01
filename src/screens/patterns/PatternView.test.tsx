@@ -3,15 +3,13 @@ import { en } from '../../i18n/en';
 import { eventsInWindow, weeklyCounts } from '../../lib/patterns';
 import { createVaultState, countedPatternEvents } from '../../state/vault';
 import { TEST_NOW, goToTab, onboard, pinClock, renderApp, setLanguage, switchPersona } from '../../test/appHarness';
+import { BANNED } from '../../test/bannedPhrases';
 
 vi.mock('../../safety/quickExit', () => ({ QUICK_EXIT_URL: 'https://www.meteoschweiz.admin.ch', quickExit: vi.fn() }));
 
 beforeEach(pinClock);
 afterEach(() => vi.useRealTimers());
 
-/** No scores, percentages, probabilities, diagnoses or legal/clinical labels. */
-const BANNED =
-  /risk|danger|score|%|percent|likelihood|probab|lethal|threat level|severity|diagnos|narciss|perpetrator|abuser|stalker|stalking|escalat|Gefahr|Risiko|Täter|Wahrscheinlich|Prozent|Bedrohung|Eskalation/i;
 
 function expected(personaId: 'A' | 'B') {
   const events = eventsInWindow(countedPatternEvents(createVaultState(personaId, TEST_NOW)), TEST_NOW, 8);

@@ -31,6 +31,7 @@ export const LEGAL_CATEGORIES = [
   'Deadline',
   'FinancialThreshold',
   'OpenLegalQuestion',
+  'Disclaimer',
 ] as const;
 export type LegalCategory = (typeof LEGAL_CATEGORIES)[number];
 
@@ -321,6 +322,10 @@ export const LEGAL_CONSTANTS = [
     lastVerified: null,
     sourceUrl: null,
     sourceRef: 'Product Bible Block 4 (Civil Court export)',
+    shortEn:
+      'In civil proceedings the losing party may have to pay the other side’s legal costs (Parteientschädigung), even when court fees are waived.',
+    shortDe:
+      'Im Zivilverfahren muss die unterliegende Partei eventuell die Anwaltskosten der Gegenseite zahlen (Parteientschädigung), auch ohne Gerichtskosten.',
   },
   {
     id: 'MARITAL_HOME_ASSIGNMENT',
@@ -617,6 +622,87 @@ export const LEGAL_CONSTANTS = [
     sourceRef: 'Setup session (not from the research reports)',
     notes:
       'Added in Setup so the export design and the "Who can see this?" wording can be checked before survivor testing.',
+  },
+
+  // -------------------------------------------------------------------------
+  // Export / dossier disclaimers (Product Bible Block 4)
+  // -------------------------------------------------------------------------
+  {
+    id: 'EXPORT_SIMULATED_NOT_FOR_FILING',
+    category: 'Disclaimer',
+    jurisdiction: 'CH',
+    labelEn: 'Simulated demo export',
+    labelDe: 'Simulierter Demo-Export',
+    valueOrRule:
+      'Every printed page of a demo dossier carries a header and footer stating that it is a simulated export and not for filing with a court or authority.',
+    status: 'needs-lawyer',
+    lastVerified: null,
+    sourceUrl: null,
+    sourceRef: 'Pass 3 brief; Product Bible Block 4',
+    shortEn: 'SIMULATED DEMO EXPORT — NOT FOR COURT FILING',
+    shortDe: 'SIMULIERTER DEMO-EXPORT — NICHT ZUR EINREICHUNG BEI GERICHT',
+  },
+  {
+    id: 'EXPORT_UPLOAD_TIME_SCOPE',
+    category: 'Disclaimer',
+    jurisdiction: 'CH',
+    labelEn: 'Timestamp scope (upload time only)',
+    labelDe: 'Geltungsbereich des Zeitstempels (nur ab Upload)',
+    valueOrRule:
+      'Simulated ZertES/eIDAS-style seals prove file existence and integrity from upload time onward only, not when the original was created or that it was authentic before upload.',
+    status: 'needs-lawyer',
+    lastVerified: null,
+    sourceUrl: null,
+    sourceRef: 'Product Bible Block 1.3; Block 4',
+    shortEn:
+      'Simulated timestamps prove integrity from upload time onward, not original creation time.',
+    shortDe:
+      'Simulierte Zeitstempel belegen die Unversehrtheit erst ab dem Upload, nicht den Zeitpunkt der ursprünglichen Erstellung.',
+  },
+  {
+    id: 'EXPORT_NO_FACT_VERIFICATION',
+    category: 'Disclaimer',
+    jurisdiction: 'CH',
+    labelEn: 'No verification of facts',
+    labelDe: 'Keine Prüfung der Fakten',
+    valueOrRule:
+      'The platform records what the user logged; it does not verify the factual truth of any entry.',
+    status: 'needs-lawyer',
+    lastVerified: null,
+    sourceUrl: null,
+    sourceRef: 'Product Bible Block 4',
+    shortEn: 'Observable events logged by the user. The app does not verify whether entries are true.',
+    shortDe: 'Von der Nutzerin bzw. dem Nutzer erfasste Ereignisse. Die App prüft nicht, ob Einträge zutreffen.',
+  },
+  {
+    id: 'EXPORT_GENERAL_INFO',
+    category: 'Disclaimer',
+    jurisdiction: 'CH',
+    labelEn: 'General information, not legal advice',
+    labelDe: 'Allgemeine Information, keine Rechtsberatung',
+    valueOrRule: 'Legal references in exports are general information only and are not legal advice.',
+    status: 'needs-lawyer',
+    lastVerified: null,
+    sourceUrl: null,
+    sourceRef: 'Product Bible Block 1.3; Block 4',
+    shortEn: 'General information, not legal advice. Ask your lawyer or Opferhilfe how this applies to you.',
+    shortDe: 'Allgemeine Information, keine Rechtsberatung. Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, was für Sie gilt.',
+  },
+  {
+    id: 'MIGRATION_INDIVIDUAL_REVIEW',
+    category: 'Disclaimer',
+    jurisdiction: 'CH',
+    labelEn: 'Residence cases need individual review',
+    labelDe: 'Aufenthaltsfälle brauchen Einzelfallprüfung',
+    valueOrRule:
+      'Art. 50 AIG requires individual case review; consult FIZ or a migration lawyer before filing anything with the migration office.',
+    status: 'needs-lawyer',
+    lastVerified: null,
+    sourceUrl: null,
+    sourceRef: 'Product Bible Block 4 (Migrationsamt Stub)',
+    shortEn: 'Art. 50 AIG requires individual case review. Consult FIZ or a migration lawyer before filing.',
+    shortDe:
+      'Art. 50 AIG verlangt eine Prüfung im Einzelfall. Wenden Sie sich vor einer Eingabe an FIZ oder eine Fachperson für Migrationsrecht.',
   },
 ] as const satisfies readonly LegalConstant[];
 

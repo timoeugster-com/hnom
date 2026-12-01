@@ -80,7 +80,7 @@ export function StatusBadge({ status }: { status: VerificationStatus }) {
 export function LegalRef({ constant }: { constant: LegalConstant }) {
   const { lang } = useT();
   return (
-    <span className="inline-flex flex-wrap items-center gap-2 text-sm text-oasis-slate">
+    <span data-legal-ref={constant.id} className="inline-flex flex-wrap items-center gap-2 text-sm text-oasis-slate">
       <span>{constantLabel(constant, lang)}</span>
       <StatusBadge status={constant.status} />
     </span>

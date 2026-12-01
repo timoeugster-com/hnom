@@ -20,3 +20,69 @@
 html {
   font-family: var(--font-sans);
 }
+
+/* ---------------------------------------------------------------------------
+   Print: dossier sheet only. App chrome, persona/demo switcher, navigation and
+   on-screen controls are hidden. The "not for court filing" banner is fixed so
+   browsers repeat it at the top and bottom of every printed page.
+   --------------------------------------------------------------------------- */
+@page {
+  margin: 14mm 12mm;
+}
+
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .app-root {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-sheet {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .print-running {
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: #fff;
+  }
+
+  .print-running-top {
+    top: 0;
+  }
+
+  .print-running-bottom {
+    bottom: 0;
+  }
+
+  /* Leave room so the fixed banners never cover sheet content. */
+  .print-sheet-body {
+    padding-top: 10mm !important;
+    padding-bottom: 10mm !important;
+  }
+
+  .exhibit,
+  .print-sheet table,
+  .print-sheet figure {
+    break-inside: avoid;
+  }
+
+  .print-sheet h3 {
+    break-after: avoid;
+  }
+}

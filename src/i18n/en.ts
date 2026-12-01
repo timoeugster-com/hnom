@@ -16,7 +16,10 @@ import type {
   VerificationStatus,
 } from '../types/schema';
 
-export type PlaceholderScreen = Exclude<AppScreen, 'home' | 'settings' | 'capture' | 'timeline' | 'patterns'>;
+export type PlaceholderScreen = Exclude<AppScreen, 'home' | 'settings' | 'capture' | 'timeline' | 'patterns' | 'export'>;
+
+export const SAFETY_STATUS_CODES = ['safePlaceNow', 'canTalkFreely', 'childrenWithMe', 'needInterpreter'] as const;
+export type SafetyStatusCode = (typeof SAFETY_STATUS_CODES)[number];
 interface TitleBody {
   title: string;
   body: string;
@@ -227,6 +230,79 @@ export interface Dictionary {
     confirmBody: string;
     confirm: string;
     cancel: string;
+  };
+  export: {
+    title: string;
+    intro: string;
+    selectorLabel: string;
+    audienceHints: Record<ExportAudience, string>;
+    futurePhase: string;
+    print: string;
+    printNote: string;
+    previewLabel: (audience: string) => string;
+    sheetTitle: (audience: string) => string;
+    preparedOn: (date: string) => string;
+    disclaimersHeading: string;
+    referencesHeading: string;
+    referencesNote: string;
+    curatedOnlyNote: string;
+    noExhibits: string;
+    sections: {
+      chronology: string;
+      kesbChronology: string;
+      contactSummary: string;
+      hashManifest: string;
+      exhibitIndex: string;
+      complianceLog: string;
+      maintenance: string;
+      authorityTable: string;
+      keyDates: string;
+      contacts: string;
+      safetyStatus: string;
+      questions: string;
+      emergencyDistinction: string;
+    };
+    exhibit: {
+      ref: string;
+      capturedAt: string;
+      uploadedAt: string;
+      kindCategory: string;
+      immutableOriginal: string;
+      fileName: string;
+      notes: string;
+      voiceAckYes: string;
+      voiceAckLabel: string;
+      translationFlag: string;
+      sealFingerprint: string;
+    };
+    contactSummary: {
+      intro: (weeks: number) => string;
+      total: (total: number) => string;
+      firstLast: (first: number, last: number) => string;
+      byChannel: string;
+      byDayPart: string;
+      patternOnlyNote: string;
+    };
+    complianceEmpty: string;
+    maintenanceStubNote: string;
+    maintenanceNone: string;
+    authorityRef: string;
+    authorityAgency: string;
+    noCases: string;
+    safetyStatusIntro: string;
+    safetyStatus: Record<SafetyStatusCode, string>;
+    safetyStatusNoneTicked: string;
+    questions: readonly string[];
+    emergencyIntro: string;
+    complaintReminder: string;
+    migration: {
+      title: string;
+      body: string;
+      whySeparate: readonly string[];
+      indicatorsHeading: string;
+      contactsHeading: string;
+      notPrintable: string;
+    };
   };
   placeholders: {
     arrivesIn: (pass: number) => string;
@@ -513,10 +589,105 @@ export const en: Dictionary = {
     confirm: 'Yes, delete everything',
     cancel: 'Cancel',
   },
+  export: {
+    title: 'Export',
+    intro:
+      'Choose who the print view is for. Only items you placed in your Curated Timeline are included. Nothing leaves this browser: printing is done by your own device.',
+    selectorLabel: 'Who is this print view for?',
+    audienceHints: {
+      PoliceProsecutor: 'Chronology, contact counts, unmodified originals.',
+      Kesb: 'Child-related events and observable daily-life impact only.',
+      CivilCourt: 'Exhibit index, order and handover log, maintenance overview.',
+      CallPrepCard: 'One page for a call with a counsellor or lawyer.',
+      MigrationsamtStub: 'Future phase. Explains why this is kept separate.',
+    },
+    futurePhase: 'Future phase',
+    print: 'Print this view',
+    printNote: 'Opens your browser’s print dialog. App controls are not printed.',
+    previewLabel: (a) => `Print preview: ${a}`,
+    sheetTitle: (a) => `Demo dossier: ${a}`,
+    preparedOn: (d) => `Prepared on ${d} from fictional demo data.`,
+    disclaimersHeading: 'Please read first',
+    referencesHeading: 'Legal references (general information)',
+    referencesNote: 'Ask your lawyer or Opferhilfe how these apply to you.',
+    curatedOnlyNote:
+      'Includes Curated Timeline items only. Raw Inbox and Archived items are never included. Pattern-only items appear as counts only.',
+    noExhibits: 'No items in your Curated Timeline match this view yet. That is fine: nothing needs to be added tonight.',
+    sections: {
+      chronology: 'Chronology of curated items',
+      kesbChronology: 'Child-related events (observable events logged by user)',
+      contactSummary: 'Contact frequency and timing (counts only)',
+      hashManifest: 'Simulated fingerprint manifest',
+      exhibitIndex: 'Exhibit index',
+      complianceLog: 'Order, procedure and handover log',
+      maintenance: 'Maintenance overview (stub)',
+      authorityTable: 'Authorities and case references (fictional)',
+      keyDates: 'Key dates',
+      contacts: 'Contacts (fictional)',
+      safetyStatus: 'Current situation (as I describe it)',
+      questions: 'Questions I want to ask',
+      emergencyDistinction: 'Which number for what',
+    },
+    exhibit: {
+      ref: 'Exhibit',
+      capturedAt: 'Event time (as stated by user)',
+      uploadedAt: 'Uploaded to app',
+      kindCategory: 'Type / category',
+      immutableOriginal: 'Immutable original',
+      fileName: 'File',
+      notes: 'Dated notes',
+      voiceAckLabel: 'Recording-law warning',
+      voiceAckYes: 'Acknowledged before upload',
+      translationFlag: 'Foreign-language exhibit: uncertified draft translation attached',
+      sealFingerprint: 'Simulated fingerprint',
+    },
+    contactSummary: {
+      intro: (w) => `Objective counts over the last ${w} weeks, from the contact log and items you chose to count.`,
+      total: (n) => `${n} logged contacts in total.`,
+      firstLast: (f, l) => `First week: ${f}. Most recent week: ${l}.`,
+      byChannel: 'By channel',
+      byDayPart: 'By time of day',
+      patternOnlyNote: 'Pattern-only items are counted here but are not listed as exhibits.',
+    },
+    complianceEmpty: 'No order, procedure or handover items in the Curated Timeline.',
+    maintenanceStubNote: 'Simplified overview. The full maintenance tracker arrives in a later pass.',
+    maintenanceNone: 'No maintenance entries for this persona.',
+    authorityRef: 'Reference',
+    authorityAgency: 'Authority',
+    noCases: 'No case references recorded.',
+    safetyStatusIntro: 'Tick only what you want to share. These are your own words, not an assessment.',
+    safetyStatus: {
+      safePlaceNow: 'I am in a safe place right now.',
+      canTalkFreely: 'I can talk freely on this phone.',
+      childrenWithMe: 'My children are with me.',
+      needInterpreter: 'I would like an interpreter.',
+    },
+    safetyStatusNoneTicked: 'Nothing ticked. I will describe this on the call if I want to.',
+    questions: [
+      'What support can I get without making a police report?',
+      'Which documents should I bring to a first appointment?',
+      'Are there deadlines I should know about for my situation?',
+      'Can someone come with me to appointments?',
+    ],
+    emergencyIntro: 'Emergency numbers are for acute emergencies. The counselling line is for talking things through, any time.',
+    complaintReminder:
+      'Some offences are only prosecuted if a criminal complaint is filed within a set time. Ask your lawyer or Opferhilfe how this applies to you.',
+    migration: {
+      title: 'Migration office: future phase',
+      body: 'This view is a preview only. Residence-law documentation is planned for a later phase and kept separate from the other exports.',
+      whySeparate: [
+        'Residence decisions follow their own rules and always need an individual review of your situation.',
+        'The documents that matter are different (for example support-centre letters, shelter confirmations, orders and medical or police records).',
+        'A wrong or incomplete submission can have lasting consequences, so specialist advice comes first.',
+      ],
+      indicatorsHeading: 'What the law refers to (general information)',
+      contactsHeading: 'Where to get advice first',
+      notPrintable: 'No print view is offered for this phase.',
+    },
+  },
   placeholders: {
     arrivesIn: (n) => `This section arrives in Pass ${n}.`,
     screens: {
-      export: { title: 'Export', body: 'Prepare a print view for a specific authority or support service.' },
       caseHub: { title: 'Case Hub & Trackers', body: 'Keep authorities, case numbers and co-parenting notes in one place.' },
       rights: { title: 'Rights & Support', body: 'General information and where to find help. Not legal advice.' },
     },

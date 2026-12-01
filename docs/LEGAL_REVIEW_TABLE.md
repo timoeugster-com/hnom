@@ -20,10 +20,10 @@ This table lists every Swiss and Zurich statute, deadline, financial figure and 
 
 ## Summary
 
-- Total entries: **39**
+- Total entries: **44**
 - ✅ verified: **4**
 - 🔍 unverified: **8**
-- ⚖️ needs lawyer: **27**
+- ⚖️ needs lawyer: **32**
 
 ## Emergency numbers
 
@@ -94,7 +94,7 @@ This table lists every Swiss and Zurich statute, deadline, financial figure and 
 
 | # | ID | Label (EN / *DE*) | Value / rule | Shown in UI (dial / short EN / *short DE*) | Status | Scope | Source | Last verified | Reviewer comment |
 | ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 36 | `PARTEIENTSCHAEDIGUNG_FEE_RISK` | Opposing-party costs risk<br>*Parteientschädigung* | In civil proceedings the losing party may be ordered to pay the other party’s legal costs (Parteientschädigung), even where court fees are waived. | — | ⚖️ needs lawyer | CH | Product Bible Block 4 (Civil Court export) | to be filled |   |
+| 36 | `PARTEIENTSCHAEDIGUNG_FEE_RISK` | Opposing-party costs risk<br>*Parteientschädigung* | In civil proceedings the losing party may be ordered to pay the other party’s legal costs (Parteientschädigung), even where court fees are waived. | In civil proceedings the losing party may have to pay the other side’s legal costs (Parteientschädigung), even when court fees are waived.<br>*Im Zivilverfahren muss die unterliegende Partei eventuell die Anwaltskosten der Gegenseite zahlen (Parteientschädigung), auch ohne Gerichtskosten.* | ⚖️ needs lawyer | CH | Product Bible Block 4 (Civil Court export) | to be filled |   |
 | 37 | `OHG_SOFORTHILFE_ZH` | OHG emergency aid (Zurich)<br>*OHG Soforthilfe ZH* | Art. 13 OHG: up to CHF 1,000 per person, not means-tested, via Zurich counselling centres; no police report required. | — | ⚖️ needs lawyer | ZH | Rights Guide §2.2 | to be filled |   |
 | 38 | `ZH_ALBV_CAP` | Zurich child maintenance advance<br>*Alimentenbevorschussung ZH* | ZH AlimV: cap CHF 1,008 per month per child (as of Oct 2025); 2-month hard document cutoff; no retroactive advances. | — | ⚖️ needs lawyer | ZH | Companion §2.2 | to be filled |   |
 
@@ -103,6 +103,16 @@ This table lists every Swiss and Zurich statute, deadline, financial figure and 
 | # | ID | Label (EN / *DE*) | Value / rule | Shown in UI (dial / short EN / *short DE*) | Status | Scope | Source | Last verified | Reviewer comment |
 | ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 39 | `OPEN_EDITIONSPFLICHT_TRIAGE_NOTES` | Could archived triage notes be ordered disclosed?<br>*Editionspflicht für archivierte Triage-Notizen?* | Open question: could notes a user keeps or archives in the app (Raw Inbox items, private scratchpads, triage notes not included in an export) be subject to a duty to produce documents (Editionspflicht / Herausgabepflicht) in criminal, civil or KESB proceedings, including on request of the other party? Do the per-audience export exclusions change that? Relevant provisions to be identified by the reviewing lawyer.<br>*Note: Added in Setup so the export design and the "Who can see this?" wording can be checked before survivor testing.* | — | ⚖️ needs lawyer | CH | Setup session (not from the research reports) | to be filled |   |
+
+## Export and dossier disclaimers
+
+| # | ID | Label (EN / *DE*) | Value / rule | Shown in UI (dial / short EN / *short DE*) | Status | Scope | Source | Last verified | Reviewer comment |
+| ---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 40 | `EXPORT_SIMULATED_NOT_FOR_FILING` | Simulated demo export<br>*Simulierter Demo-Export* | Every printed page of a demo dossier carries a header and footer stating that it is a simulated export and not for filing with a court or authority. | SIMULATED DEMO EXPORT — NOT FOR COURT FILING<br>*SIMULIERTER DEMO-EXPORT — NICHT ZUR EINREICHUNG BEI GERICHT* | ⚖️ needs lawyer | CH | Pass 3 brief; Product Bible Block 4 | to be filled |   |
+| 41 | `EXPORT_UPLOAD_TIME_SCOPE` | Timestamp scope (upload time only)<br>*Geltungsbereich des Zeitstempels (nur ab Upload)* | Simulated ZertES/eIDAS-style seals prove file existence and integrity from upload time onward only, not when the original was created or that it was authentic before upload. | Simulated timestamps prove integrity from upload time onward, not original creation time.<br>*Simulierte Zeitstempel belegen die Unversehrtheit erst ab dem Upload, nicht den Zeitpunkt der ursprünglichen Erstellung.* | ⚖️ needs lawyer | CH | Product Bible Block 1.3; Block 4 | to be filled |   |
+| 42 | `EXPORT_NO_FACT_VERIFICATION` | No verification of facts<br>*Keine Prüfung der Fakten* | The platform records what the user logged; it does not verify the factual truth of any entry. | Observable events logged by the user. The app does not verify whether entries are true.<br>*Von der Nutzerin bzw. dem Nutzer erfasste Ereignisse. Die App prüft nicht, ob Einträge zutreffen.* | ⚖️ needs lawyer | CH | Product Bible Block 4 | to be filled |   |
+| 43 | `EXPORT_GENERAL_INFO` | General information, not legal advice<br>*Allgemeine Information, keine Rechtsberatung* | Legal references in exports are general information only and are not legal advice. | General information, not legal advice. Ask your lawyer or Opferhilfe how this applies to you.<br>*Allgemeine Information, keine Rechtsberatung. Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, was für Sie gilt.* | ⚖️ needs lawyer | CH | Product Bible Block 1.3; Block 4 | to be filled |   |
+| 44 | `MIGRATION_INDIVIDUAL_REVIEW` | Residence cases need individual review<br>*Aufenthaltsfälle brauchen Einzelfallprüfung* | Art. 50 AIG requires individual case review; consult FIZ or a migration lawyer before filing anything with the migration office. | Art. 50 AIG requires individual case review. Consult FIZ or a migration lawyer before filing.<br>*Art. 50 AIG verlangt eine Prüfung im Einzelfall. Wenden Sie sich vor einer Eingabe an FIZ oder eine Fachperson für Migrationsrecht.* | ⚖️ needs lawyer | CH | Product Bible Block 4 (Migrationsamt Stub) | to be filled |   |
 
 ---
 

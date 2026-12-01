@@ -13,21 +13,28 @@ export function hasDraftTranslation(item: EvidenceItem): boolean {
  * Immutable original (left) beside a watermarked, uncertified draft (right).
  * The original text is rendered as-is and never replaced by the translation.
  */
-export function BilingualViewer({ item }: { item: EvidenceItem }) {
+export function BilingualViewer({ item, forPrint = false }: { item: EvidenceItem; forPrint?: boolean }) {
   const { t, lang } = useT();
   const draft = item.draftTranslations?.find((d) => d.targetLanguage === lang) ?? item.draftTranslations?.[0];
   if (!draft) return null;
   const originalLang = item.original.language ?? 'und';
+  const idPrefix = forPrint ? 'bvp' : 'bv';
 
   return (
-    <section aria-labelledby={`bv-${item.id}`} className="space-y-3">
-      <h3 id={`bv-${item.id}`} className="font-semibold">
+    <section aria-labelledby={`${idPrefix}-${item.id}`} className="space-y-3">
+      <h3 id={`${idPrefix}-${item.id}`} className="font-semibold">
         {t.translation.heading}
       </h3>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <figure className="rounded-md border border-oasis-slate bg-oasis-card p-4" data-testid="original-text">
+      {/* Two columns on screen and on paper: original left, draft right. */}
+      <div className={`grid gap-3 ${forPrint ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
+        <figure
+          className={`rounded-md border p-4 ${forPrint ? 'border-black bg-white' : 'border-oasis-slate bg-oasis-card'}`}
+          data-testid="original-text"
+        >
           <figcaption className="text-xs font-semibold uppercase tracking-wide text-oasis-slate">
-            {t.translation.original(languageName(originalLang, lang))}
+            {forPrint
+              ? `${t.export.exhibit.immutableOriginal} · ${languageName(originalLang, lang)}`
+              : t.translation.original(languageName(originalLang, lang))}
           </figcaption>
           <blockquote lang={originalLang} className="mt-2 whitespace-pre-wrap">
             {item.original.textContent}

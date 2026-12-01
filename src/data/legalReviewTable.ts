@@ -15,6 +15,7 @@ const CATEGORY_TITLES: Record<LegalCategory, string> = {
   Deadline: 'Deadlines and time windows',
   FinancialThreshold: 'Financial thresholds and cost rules',
   OpenLegalQuestion: 'Open legal questions for the reviewer',
+  Disclaimer: 'Export and dossier disclaimers',
 };
 
 const STATUS_TEXT: Record<VerificationStatus, string> = {

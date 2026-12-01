@@ -164,6 +164,35 @@ const PERSONA_A: PersonaFixture = {
       },
     },
     {
+      key: 'a-voicemail-curated',
+      kind: 'Voice',
+      category: 'MessageOrContact',
+      stage: 'CuratedTimeline',
+      daysAgo: 16,
+      hour: 22,
+      minute: 50,
+      original: {
+        fileName: 'voicemail_demo_earlier.m4a',
+        mimeType: 'audio/mp4',
+        language: 'de',
+        textContent: 'Simulierte Combox-Nachricht, 31 Sekunden (fiktiv). Keine Aufnahme eines Gesprächs.',
+      },
+      summary: {
+        en: 'Earlier voicemail, 31 seconds, left after I asked for no further contact (simulated). Not a recording of a conversation.',
+        de: 'Frühere Combox-Nachricht, 31 Sekunden, nach meiner Bitte um keinen weiteren Kontakt (simuliert). Keine Aufnahme eines Gesprächs.',
+      },
+      voiceConsentWarningAcknowledged: true,
+      patternChannel: 'VoiceMessage',
+      notes: [
+        {
+          daysAgo: 16,
+          hour: 23,
+          kind: 'ObjectiveFacts',
+          text: 'Voicemail arrived at 22:50 after I had written that I do not want further contact.',
+        },
+      ],
+    },
+    {
       key: 'a-pattern-only',
       kind: 'File',
       category: 'MessageOrContact',
@@ -366,6 +395,46 @@ const PERSONA_B: PersonaFixture = {
           hour: 19,
           kind: 'ObjectiveFacts',
           text: 'Check-up was booked during my care week. I replied calmly with the appointment time.',
+        },
+      ],
+    },
+    {
+      key: 'b-foreign-text-curated',
+      kind: 'File',
+      category: 'ChildOrHandover',
+      stage: 'CuratedTimeline',
+      daysAgo: 9,
+      hour: 20,
+      minute: 35,
+      original: {
+        fileName: 'screenshot_demo_chat_pt_earlier.png',
+        mimeType: 'image/png',
+        language: 'pt',
+        textContent: 'A Mia fica comigo este fim de semana. Não respondo a mais mensagens sobre isto. (fictício)',
+      },
+      summary: {
+        en: 'Portuguese message changing the weekend care arrangement (fictional).',
+        de: 'Nachricht auf Portugiesisch, die die Betreuung am Wochenende ändert (fiktiv).',
+      },
+      draftTranslations: [
+        {
+          targetLanguage: 'en',
+          isUncertifiedDraft: true,
+          text: 'Mia stays with me this weekend. I will not answer any more messages about this. (fictional)',
+        },
+        {
+          targetLanguage: 'de',
+          isUncertifiedDraft: true,
+          text: 'Mia bleibt dieses Wochenende bei mir. Ich beantworte keine weiteren Nachrichten dazu. (fiktiv)',
+        },
+      ],
+      patternChannel: 'HandoverChange',
+      notes: [
+        {
+          daysAgo: 9,
+          hour: 21,
+          kind: 'DailyLifeImpact',
+          text: 'Mia asked twice where she would sleep on Saturday; I explained calmly that plans may change.',
         },
       ],
     },
