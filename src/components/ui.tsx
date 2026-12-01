@@ -57,6 +57,16 @@ export function SimulatedBadge() {
   );
 }
 
+/** "Phase 2 Stub" badge for clickable-only previews of later product phases. */
+export function StubBadge() {
+  const { t } = useT();
+  return (
+    <span className="inline-block rounded border border-dashed border-oasis-slate px-2 py-0.5 text-xs font-normal text-oasis-slate">
+      {t.caseHub.stubBadge}
+    </span>
+  );
+}
+
 const STATUS_STYLE: Record<VerificationStatus, string> = {
   verified: 'border-oasis-sage-700 text-oasis-sage-900',
   unverified: 'border-oasis-slate text-oasis-slate',

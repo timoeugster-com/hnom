@@ -5,7 +5,6 @@ import type { PlaceholderScreen } from '../i18n/en';
 export type { PlaceholderScreen };
 
 const PASS_FOR: Record<PlaceholderScreen, number> = {
-  caseHub: 4,
   rights: 5,
 };
 

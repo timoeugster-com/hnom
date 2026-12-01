@@ -217,12 +217,67 @@ export interface ExportProfile {
 // Post-separation companion stubs (Pass 4)
 // ---------------------------------------------------------------------------
 
+/** Neutral kinds of logged orders or procedures. Display labels live in i18n. */
+export const ORDER_KINDS = [
+  'ContactRestriction',
+  'HandoverSchedule',
+  'MaintenanceOrder',
+  'ClarificationOngoing',
+  'CollectionRequest',
+] as const;
+export type OrderKind = (typeof ORDER_KINDS)[number];
+
+/**
+ * Neutral subject tags of an order. Used ONLY to notice that two logged orders
+ * touch the same subject in overlapping periods, never to judge them.
+ */
+export const ORDER_TERMS = ['Contact', 'Handover', 'Money'] as const;
+export type OrderTerm = (typeof ORDER_TERMS)[number];
+
+export const AUTHORITY_CONTACT_ROLES = [
+  'CaseOfficer',
+  'CourtClerk',
+  'KesbCaseworker',
+  'ProsecutorOffice',
+  'AlimentenhilfeCaseworker',
+] as const;
+export type AuthorityContactRole = (typeof AUTHORITY_CONTACT_ROLES)[number];
+
+export interface LoggedOrder {
+  readonly id: DemoId;
+  readonly kind: OrderKind;
+  readonly terms: readonly OrderTerm[];
+  readonly startDate: IsoDate;
+  /** Open-ended if absent. */
+  readonly endDate?: IsoDate;
+}
+
 export interface AuthorityCase {
   readonly id: DemoId;
   readonly agency: AgencyType;
   /** Fictional demo reference only. */
   readonly fictionalCaseRef: string;
-  readonly activeOrderSummaries: readonly string[];
+  /** Role of the person the user deals with at this authority (no names). */
+  readonly contactRole: AuthorityContactRole;
+  readonly activeOrders: readonly LoggedOrder[];
+}
+
+/** In-app-only reminder codes. Never pushed, never shown as a countdown. */
+export const DEADLINE_WATCH_CODES = [
+  'hearingDate',
+  'orderEndDate',
+  'kesbConversation',
+  'albvDocuments',
+  'complaintWindow',
+] as const;
+export type DeadlineWatchCode = (typeof DEADLINE_WATCH_CODES)[number];
+
+export interface DeadlineWatch {
+  readonly id: DemoId;
+  readonly code: DeadlineWatchCode;
+  readonly caseRef?: string;
+  /** Calendar date shown as a date. Absent for neutral "ask your lawyer" reminders. */
+  readonly date?: IsoDate;
 }
 
 export interface CoParentingEvent {
@@ -235,9 +290,12 @@ export interface CoParentingEvent {
   readonly myResponse?: string;
 }
 
+export const MAINTENANCE_DOC_CODES = ['CourtDecision', 'BankStatements', 'ProofOfResidence'] as const;
+export type MaintenanceDocCode = (typeof MAINTENANCE_DOC_CODES)[number];
+
 export interface MaintenanceDocumentItem {
   readonly id: DemoId;
-  readonly label: string;
+  readonly code: MaintenanceDocCode;
   readonly done: boolean;
 }
 

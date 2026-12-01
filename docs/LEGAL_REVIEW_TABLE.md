@@ -20,10 +20,10 @@ This table lists every Swiss and Zurich statute, deadline, financial figure and 
 
 ## Summary
 
-- Total entries: **44**
+- Total entries: **46**
 - ✅ verified: **4**
 - 🔍 unverified: **8**
-- ⚖️ needs lawyer: **32**
+- ⚖️ needs lawyer: **34**
 
 ## Emergency numbers
 
@@ -113,6 +113,8 @@ This table lists every Swiss and Zurich statute, deadline, financial figure and 
 | 42 | `EXPORT_NO_FACT_VERIFICATION` | No verification of facts<br>*Keine Prüfung der Fakten* | The platform records what the user logged; it does not verify the factual truth of any entry. | Observable events logged by the user. The app does not verify whether entries are true.<br>*Von der Nutzerin bzw. dem Nutzer erfasste Ereignisse. Die App prüft nicht, ob Einträge zutreffen.* | ⚖️ needs lawyer | CH | Product Bible Block 4 | to be filled |   |
 | 43 | `EXPORT_GENERAL_INFO` | General information, not legal advice<br>*Allgemeine Information, keine Rechtsberatung* | Legal references in exports are general information only and are not legal advice. | General information, not legal advice. Ask your lawyer or Opferhilfe how this applies to you.<br>*Allgemeine Information, keine Rechtsberatung. Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, was für Sie gilt.* | ⚖️ needs lawyer | CH | Product Bible Block 1.3; Block 4 | to be filled |   |
 | 44 | `MIGRATION_INDIVIDUAL_REVIEW` | Residence cases need individual review<br>*Aufenthaltsfälle brauchen Einzelfallprüfung* | Art. 50 AIG requires individual case review; consult FIZ or a migration lawyer before filing anything with the migration office. | Art. 50 AIG requires individual case review. Consult FIZ or a migration lawyer before filing.<br>*Art. 50 AIG verlangt eine Prüfung im Einzelfall. Wenden Sie sich vor einer Eingabe an FIZ oder eine Fachperson für Migrationsrecht.* | ⚖️ needs lawyer | CH | Product Bible Block 4 (Migrationsamt Stub) | to be filled |   |
+| 45 | `ORDER_OVERLAP_NEUTRAL_NOTICE` | Overlapping logged orders<br>*Überschneidende erfasste Verfügungen* | Shown when two logged orders from different authorities touch the same subject in overlapping periods. The app only notices the overlap; it never decides how the orders interact or which one applies. | Two logged orders have overlapping terms or dates. Ask your lawyer or Opferhilfe how they interact.<br>*Zwei erfasste Verfügungen überschneiden sich bei Inhalt oder Zeitraum. Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, wie sie zusammenwirken.* | ⚖️ needs lawyer | CH | Pass 4 brief; Product Bible Pass 4 (Case Hub) | to be filled |   |
+| 46 | `IN_APP_REMINDERS_ONLY` | In-app reminders only<br>*Erinnerungen nur in der App* | Deadline watches are shown inside the app only: no push notifications and no automatic countdowns. They do not replace checking dates with a lawyer or the authority. | Shown in the app only. No notifications, no countdowns. Please confirm dates with your lawyer or the authority.<br>*Nur in der App sichtbar. Keine Benachrichtigungen, kein Countdown. Bitte bestätigen Sie Daten mit Ihrer Anwältin, Ihrem Anwalt oder der Behörde.* | ⚖️ needs lawyer | CH | CLAUDE.md guardrails; Product Bible Pass 4 (Case Hub) | to be filled |   |
 
 ---
 

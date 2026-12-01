@@ -6,6 +6,7 @@ import { SignUp } from '../../screens/onboarding/SignUp';
 import { WhoCanSee } from '../../screens/onboarding/WhoCanSee';
 import { Capture } from '../../screens/capture/Capture';
 import { Export } from '../../screens/export/Export';
+import { CaseHub } from '../../screens/caseHub/CaseHub';
 import { PassPlaceholder } from '../../screens/PassPlaceholder';
 import { PatternView } from '../../screens/patterns/PatternView';
 import { Settings } from '../../screens/Settings';
@@ -38,6 +39,7 @@ function ScreenView({ screen }: { screen: Screen }) {
     case 'export':
       return <Export />;
     case 'caseHub':
+      return <CaseHub />;
     case 'rights':
       return <PassPlaceholder screen={screen} />;
   }

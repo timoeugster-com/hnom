@@ -704,6 +704,42 @@ export const LEGAL_CONSTANTS = [
     shortDe:
       'Art. 50 AIG verlangt eine Prüfung im Einzelfall. Wenden Sie sich vor einer Eingabe an FIZ oder eine Fachperson für Migrationsrecht.',
   },
+
+  // -------------------------------------------------------------------------
+  // Case Hub notices (Pass 4)
+  // -------------------------------------------------------------------------
+  {
+    id: 'ORDER_OVERLAP_NEUTRAL_NOTICE',
+    category: 'Disclaimer',
+    jurisdiction: 'CH',
+    labelEn: 'Overlapping logged orders',
+    labelDe: 'Überschneidende erfasste Verfügungen',
+    valueOrRule:
+      'Shown when two logged orders from different authorities touch the same subject in overlapping periods. The app only notices the overlap; it never decides how the orders interact or which one applies.',
+    status: 'needs-lawyer',
+    lastVerified: null,
+    sourceUrl: null,
+    sourceRef: 'Pass 4 brief; Product Bible Pass 4 (Case Hub)',
+    shortEn: 'Two logged orders have overlapping terms or dates. Ask your lawyer or Opferhilfe how they interact.',
+    shortDe:
+      'Zwei erfasste Verfügungen überschneiden sich bei Inhalt oder Zeitraum. Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, wie sie zusammenwirken.',
+  },
+  {
+    id: 'IN_APP_REMINDERS_ONLY',
+    category: 'Disclaimer',
+    jurisdiction: 'CH',
+    labelEn: 'In-app reminders only',
+    labelDe: 'Erinnerungen nur in der App',
+    valueOrRule:
+      'Deadline watches are shown inside the app only: no push notifications and no automatic countdowns. They do not replace checking dates with a lawyer or the authority.',
+    status: 'needs-lawyer',
+    lastVerified: null,
+    sourceUrl: null,
+    sourceRef: 'CLAUDE.md guardrails; Product Bible Pass 4 (Case Hub)',
+    shortEn: 'Shown in the app only. No notifications, no countdowns. Please confirm dates with your lawyer or the authority.',
+    shortDe:
+      'Nur in der App sichtbar. Keine Benachrichtigungen, kein Countdown. Bitte bestätigen Sie Daten mit Ihrer Anwältin, Ihrem Anwalt oder der Behörde.',
+  },
 ] as const satisfies readonly LegalConstant[];
 
 export type LegalConstantId = (typeof LEGAL_CONSTANTS)[number]['id'];

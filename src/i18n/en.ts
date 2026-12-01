@@ -3,11 +3,16 @@ import type { DayPart } from '../lib/patterns';
 import type { AppScreen } from '../state/session';
 import type {
   AgencyType,
+  AuthorityContactRole,
   CaptureCategory,
   CaptureInput,
   ContactChannel,
   ContextNoteKind,
+  DeadlineWatchCode,
   DecisionScope,
+  MaintenanceDocCode,
+  OrderKind,
+  OrderTerm,
   EvidenceKind,
   EvidenceStage,
   ExportAudience,
@@ -16,7 +21,13 @@ import type {
   VerificationStatus,
 } from '../types/schema';
 
-export type PlaceholderScreen = Exclude<AppScreen, 'home' | 'settings' | 'capture' | 'timeline' | 'patterns' | 'export'>;
+export type PlaceholderScreen = Exclude<
+  AppScreen,
+  'home' | 'settings' | 'capture' | 'timeline' | 'patterns' | 'export' | 'caseHub'
+>;
+
+export const CASE_HUB_SECTIONS = ['agencies', 'coParenting', 'maintenance'] as const;
+export type CaseHubSection = (typeof CASE_HUB_SECTIONS)[number];
 
 export const SAFETY_STATUS_CODES = ['safePlaceNow', 'canTalkFreely', 'childrenWithMe', 'needInterpreter'] as const;
 export type SafetyStatusCode = (typeof SAFETY_STATUS_CODES)[number];
@@ -304,11 +315,74 @@ export interface Dictionary {
       notPrintable: string;
     };
   };
+  caseHub: {
+    title: string;
+    intro: string;
+    sectionsLabel: string;
+    sections: Record<CaseHubSection, { title: string; hint: string }>;
+    stubBadge: string;
+    agencies: {
+      heading: string;
+      intro: string;
+      caseRef: string;
+      contactRole: string;
+      ordersHeading: string;
+      noOrders: string;
+      period: (start: string, end: string | null) => string;
+      overlapHeading: string;
+      overlapBetween: (first: string, second: string) => string;
+      watchesHeading: string;
+      watches: Record<DeadlineWatchCode, { title: string; body: (p: ReminderParams) => string }>;
+    };
+    coParenting: {
+      heading: string;
+      intro: string;
+      emptyTitle: string;
+      emptyBody: string;
+      everydayHeading: string;
+      everydayIntro: string;
+      entriesHeading: string;
+      myResponse: string;
+      addedInSession: string;
+      openForm: string;
+      closeForm: string;
+      formHeading: string;
+      sessionOnly: string;
+      scopeLabel: string;
+      typeLabel: string;
+      factsLabel: string;
+      factsHint: string;
+      responseLabel: string;
+      save: string;
+      savedStatus: string;
+    };
+    maintenance: {
+      heading: string;
+      intro: string;
+      emptyTitle: string;
+      emptyBody: string;
+      tableCaption: string;
+      month: string;
+      ordered: string;
+      received: string;
+      notYetReceived: string;
+      total: string;
+      checklistHeading: (month: string) => string;
+      done: string;
+      notYetDone: string;
+      albvHeading: string;
+      albvIntro: string;
+    };
+  };
   placeholders: {
     arrivesIn: (pass: number) => string;
     screens: Record<PlaceholderScreen, TitleBody>;
   };
   labels: {
+    orderKind: Record<OrderKind, string>;
+    orderTerm: Record<OrderTerm, string>;
+    authorityContactRole: Record<AuthorityContactRole, string>;
+    maintenanceDoc: Record<MaintenanceDocCode, string>;
     evidenceKind: Record<EvidenceKind, string>;
     captureCategory: Record<CaptureCategory, string>;
     evidenceStage: Record<EvidenceStage, string>;
@@ -448,7 +522,7 @@ export const en: Dictionary = {
     contactRoles: { Lawyer: 'Lawyer', Counsellor: 'Counselling', TrustedPerson: 'Trusted person' },
     maintenanceTitle: 'Maintenance note (fictional)',
     maintenanceBody: (period, due, received) => `${period}: ${received} received of ${due} agreed.`,
-    maintenanceNote: 'The full maintenance tracker arrives in a later pass.',
+    maintenanceNote: 'See Case Hub & Trackers → Maintenance for every month.',
     privacyLink: 'Who can see this?',
   },
   persona: {
@@ -650,7 +724,7 @@ export const en: Dictionary = {
       patternOnlyNote: 'Pattern-only items are counted here but are not listed as exhibits.',
     },
     complianceEmpty: 'No order, procedure or handover items in the Curated Timeline.',
-    maintenanceStubNote: 'Simplified overview. The full maintenance tracker arrives in a later pass.',
+    maintenanceStubNote: 'Most recent month only. The Case Hub maintenance tracker lists every month.',
     maintenanceNone: 'No maintenance entries for this persona.',
     authorityRef: 'Reference',
     authorityAgency: 'Authority',
@@ -685,14 +759,120 @@ export const en: Dictionary = {
       notPrintable: 'No print view is offered for this phase.',
     },
   },
+  caseHub: {
+    title: 'Case Hub & Trackers',
+    intro: 'Authorities, orders, co-parenting notes and maintenance in one place. All data here is fictional.',
+    sectionsLabel: 'Case Hub sections',
+    sections: {
+      agencies: { title: 'Case Hub (Agencies & Orders)', hint: 'Authorities, case references, logged orders and dates.' },
+      coParenting: { title: 'Co-Parenting Log', hint: 'Everyday and major decisions, handovers, your calm replies.' },
+      maintenance: { title: 'Maintenance / ALBV Tracker', hint: 'Ordered and received amounts per month.' },
+    },
+    stubBadge: 'Phase 2 Stub',
+    agencies: {
+      heading: 'Authorities and case references',
+      intro: 'One card per authority. References are fictional demo numbers.',
+      caseRef: 'Reference',
+      contactRole: 'Your contact there',
+      ordersHeading: 'Logged orders and procedures',
+      noOrders: 'No orders logged for this case.',
+      period: (start, end) => (end ? `From ${start} to ${end}` : `From ${start}, no end date logged`),
+      overlapHeading: 'Note on two logged orders',
+      overlapBetween: (first, second) => `Logged at: ${first} and ${second}.`,
+      watchesHeading: 'Dates to keep in view',
+      watches: {
+        hearingDate: {
+          title: 'Court hearing (fictional)',
+          body: ({ date, caseRef }) => `${date}, case ${caseRef}. Your lawyer can help you decide which items to bring.`,
+        },
+        kesbConversation: {
+          title: 'KESB conversation (fictional)',
+          body: ({ date, caseRef }) => `${date}, case ${caseRef}. You could note your questions beforehand.`,
+        },
+        orderEndDate: {
+          title: 'Logged end date of an order (fictional)',
+          body: ({ date, caseRef }) =>
+            `The order logged in case ${caseRef} is noted as ending on ${date}. Ask your lawyer what this means for you.`,
+        },
+        albvDocuments: {
+          title: 'Documents for the maintenance advance',
+          body: ({ caseRef }) =>
+            `Case ${caseRef}. Advance-payment rules include a document cut-off. Ask the maintenance collection service which documents they need and by when.`,
+        },
+        complaintWindow: {
+          title: 'Complaint deadlines',
+          body: () =>
+            'Some offences are only prosecuted if a criminal complaint (Strafantrag) is filed within a set time. Ask your lawyer or Opferhilfe how this applies to you.',
+        },
+      },
+    },
+    coParenting: {
+      heading: 'Co-Parenting Log',
+      intro: 'Short, factual entries about care decisions and handovers. Facts first; your calm reply beside them.',
+      emptyTitle: 'Nothing to log here',
+      emptyBody: 'This demo profile has no children, so the co-parenting log stays empty. That is fine.',
+      everydayHeading: 'Everyday and major decisions',
+      everydayIntro: 'General information on who decides everyday care matters. Ask your lawyer or Opferhilfe how this applies to you.',
+      entriesHeading: 'Logged entries',
+      myResponse: 'My response',
+      addedInSession: 'Added in this session',
+      openForm: 'Preview logging an entry',
+      closeForm: 'Close the form',
+      formHeading: 'New co-parenting entry',
+      sessionOnly: 'Kept in this tab’s memory only. Nothing is sent anywhere.',
+      scopeLabel: 'Type of decision',
+      typeLabel: 'What kind of entry is this?',
+      factsLabel: 'What happened (facts only)',
+      factsHint: 'Who, what, when, where. No need to explain why.',
+      responseLabel: 'My response (optional)',
+      save: 'Save entry',
+      savedStatus: 'Entry saved for this session.',
+    },
+    maintenance: {
+      heading: 'Maintenance / ALBV Tracker',
+      intro: 'Ordered and received amounts per month, as you logged them. The app does not check or calculate entitlements.',
+      emptyTitle: 'No maintenance entries',
+      emptyBody: 'This demo profile has no maintenance arrangement, so there is nothing to track here.',
+      tableCaption: 'Maintenance per month (fictional)',
+      month: 'Month',
+      ordered: 'Ordered',
+      received: 'Received',
+      notYetReceived: 'Not yet received',
+      total: 'Total',
+      checklistHeading: (month) => `Documents for ${month}`,
+      done: 'Collected',
+      notYetDone: 'Still to collect',
+      albvHeading: 'Advance payments and collection help',
+      albvIntro: 'General information on cantonal advance payments. Ask the maintenance collection service or your lawyer how this applies to you.',
+    },
+  },
   placeholders: {
     arrivesIn: (n) => `This section arrives in Pass ${n}.`,
     screens: {
-      caseHub: { title: 'Case Hub & Trackers', body: 'Keep authorities, case numbers and co-parenting notes in one place.' },
       rights: { title: 'Rights & Support', body: 'General information and where to find help. Not legal advice.' },
     },
   },
   labels: {
+    orderKind: {
+      ContactRestriction: 'Contact restriction',
+      HandoverSchedule: 'Handover schedule (unsupervised)',
+      MaintenanceOrder: 'Maintenance order',
+      ClarificationOngoing: 'Clarification in progress',
+      CollectionRequest: 'Collection request filed',
+    },
+    orderTerm: { Contact: 'Contact', Handover: 'Handovers', Money: 'Money' },
+    authorityContactRole: {
+      CaseOfficer: 'Case officer',
+      CourtClerk: 'Court clerk',
+      KesbCaseworker: 'KESB caseworker',
+      ProsecutorOffice: 'Prosecutor’s office',
+      AlimentenhilfeCaseworker: 'Collection caseworker',
+    },
+    maintenanceDoc: {
+      CourtDecision: 'Court decision or agreement',
+      BankStatements: 'Bank statements for the month',
+      ProofOfResidence: 'Proof of residence',
+    },
     evidenceKind: { File: 'File', Photo: 'Photo', Voice: 'Voice', Text: 'Text' },
     captureCategory: {
       MessageOrContact: 'Message / Contact',

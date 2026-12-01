@@ -13,8 +13,16 @@
 import { atDaysAgo } from '../lib/clock';
 import { createSimulatedSeal } from '../lib/simulatedSeal';
 import type {
+  AgencyType,
   AuthorityCase,
+  AuthorityContactRole,
   CaptureCategory,
+  CoParentingEvent,
+  DeadlineWatch,
+  DeadlineWatchCode,
+  DecisionScope,
+  OrderKind,
+  OrderTerm,
   ContactChannel,
   ContextNoteKind,
   DraftTranslation,
@@ -86,13 +94,67 @@ interface PatternSpec {
   readonly hours: readonly number[];
 }
 
+// ---------------------------------------------------------------------------
+// Case Hub specs (Pass 4, relative dates)
+// ---------------------------------------------------------------------------
+
+interface OrderSpec {
+  readonly id: string;
+  readonly kind: OrderKind;
+  /** Procedures (e.g. an ongoing clarification) carry no terms. */
+  readonly terms: readonly OrderTerm[];
+  readonly startDaysAgo: number;
+  /** Open-ended if absent. */
+  readonly endInDays?: number;
+}
+
+export interface AuthorityCaseSpec {
+  readonly id: string;
+  readonly agency: AgencyType;
+  readonly fictionalCaseRef: string;
+  readonly contactRole: AuthorityContactRole;
+  readonly orders: readonly OrderSpec[];
+}
+
+interface DeadlineWatchSpec {
+  readonly code: DeadlineWatchCode;
+  /** Fictional date in days from now. Absent = neutral reminder without a date. */
+  readonly inDays?: number;
+  readonly caseRef?: string;
+  readonly constantIds: readonly LegalConstantId[];
+}
+
+/** A deadline watch with typed legal-constant ids. */
+export interface DemoDeadlineWatch extends DeadlineWatch {
+  readonly constantIds: readonly LegalConstantId[];
+}
+
+interface CoParentingSpec {
+  readonly key: string;
+  readonly daysAgo: number;
+  readonly hour: number;
+  readonly scope: DecisionScope;
+  readonly entryType: CoParentingEntryType;
+  readonly objectiveFacts: string;
+  readonly myResponse?: string;
+}
+
+type MaintenanceSpec = Omit<MaintenanceEntry, 'period'> & { readonly monthsAgo: number };
+
+/** The only entry types offered in the co-parenting log (strictly neutral). */
+export const CO_PARENTING_ENTRY_TYPES = ['FilingByOtherParty', 'MyActionTaken', 'ContextNote'] as const;
+export type CoParentingEntryType = (typeof CO_PARENTING_ENTRY_TYPES)[number];
+
 export interface PersonaFixture {
   readonly id: PersonaId;
   readonly hasChildren: boolean;
-  readonly authorityCases: readonly AuthorityCase[];
+  readonly authorityCases: readonly AuthorityCaseSpec[];
   readonly contacts: readonly FictionalContact[];
   readonly reminders: readonly DemoReminder[];
-  readonly maintenance?: Omit<MaintenanceEntry, 'period'> & { readonly monthsAgo: number };
+  readonly deadlineWatches: readonly DeadlineWatchSpec[];
+  readonly coParenting: readonly CoParentingSpec[];
+  /** Oldest month first. Empty for personas without maintenance. */
+  readonly maintenanceLedger: readonly MaintenanceSpec[];
   readonly evidence: readonly EvidenceSpec[];
   readonly pattern: PatternSpec;
 }
@@ -105,8 +167,18 @@ const PERSONA_A: PersonaFixture = {
   id: 'A',
   hasChildren: false,
   authorityCases: [
-    { id: 'case-a-1', agency: 'Police', fictionalCaseRef: 'DEMO-ZH-2026-002', activeOrderSummaries: [] },
+    { id: 'case-a-1', agency: 'Police', fictionalCaseRef: 'DEMO-ZH-2026-002', contactRole: 'CaseOfficer', orders: [] },
+    {
+      id: 'case-a-2',
+      agency: 'Prosecutor',
+      fictionalCaseRef: 'DEMO-ZH-2026-004',
+      contactRole: 'ProsecutorOffice',
+      orders: [],
+    },
   ],
+  deadlineWatches: [{ code: 'complaintWindow', constantIds: ['STALKING_STATUTE', 'ANTRAGSDELIKTE_3_MONTH_WINDOW'] }],
+  coParenting: [],
+  maintenanceLedger: [],
   contacts: [
     { role: 'Lawyer', name: 'Demo-Anwältin L. Muster (fictional)', phone: '+41 00 000 00 01' },
     { role: 'Counsellor', name: 'Demo-Beratungsstelle Limmat (fictional)', phone: '+41 00 000 00 02' },
@@ -289,8 +361,117 @@ const PERSONA_B: PersonaFixture = {
   id: 'B',
   hasChildren: true,
   authorityCases: [
-    { id: 'case-b-1', agency: 'CivilCourt', fictionalCaseRef: 'DEMO-ZH-2026-001', activeOrderSummaries: [] },
-    { id: 'case-b-2', agency: 'Kesb', fictionalCaseRef: 'DEMO-ZH-2026-003', activeOrderSummaries: [] },
+    {
+      id: 'case-b-1',
+      agency: 'CivilCourt',
+      fictionalCaseRef: 'DEMO-ZH-2026-001',
+      contactRole: 'CourtClerk',
+      orders: [
+        { id: 'order-b-handover', kind: 'HandoverSchedule', terms: ['Handover', 'Contact'], startDaysAgo: 120 },
+        { id: 'order-b-maintenance', kind: 'MaintenanceOrder', terms: ['Money'], startDaysAgo: 120 },
+      ],
+    },
+    {
+      id: 'case-b-3',
+      agency: 'Prosecutor',
+      fictionalCaseRef: 'DEMO-ZH-2026-005',
+      contactRole: 'ProsecutorOffice',
+      orders: [
+        { id: 'order-b-contact', kind: 'ContactRestriction', terms: ['Contact'], startDaysAgo: 30, endInDays: 60 },
+      ],
+    },
+    {
+      id: 'case-b-2',
+      agency: 'Kesb',
+      fictionalCaseRef: 'DEMO-ZH-2026-003',
+      contactRole: 'KesbCaseworker',
+      orders: [{ id: 'proc-b-kesb', kind: 'ClarificationOngoing', terms: [], startDaysAgo: 20 }],
+    },
+    {
+      id: 'case-b-4',
+      agency: 'Alimentenhilfe',
+      fictionalCaseRef: 'DEMO-ZH-2026-006',
+      contactRole: 'AlimentenhilfeCaseworker',
+      orders: [{ id: 'proc-b-collection', kind: 'CollectionRequest', terms: [], startDaysAgo: 18 }],
+    },
+  ],
+  deadlineWatches: [
+    { code: 'hearingDate', inDays: HEARING_IN_DAYS, caseRef: 'DEMO-ZH-2026-001', constantIds: [] },
+    { code: 'kesbConversation', inDays: 9, caseRef: 'DEMO-ZH-2026-003', constantIds: [] },
+    { code: 'orderEndDate', inDays: 60, caseRef: 'DEMO-ZH-2026-005', constantIds: [] },
+    { code: 'albvDocuments', caseRef: 'DEMO-ZH-2026-006', constantIds: ['ZH_ALBV_CAP'] },
+  ],
+  coParenting: [
+    {
+      key: 'kesb-request',
+      daysAgo: 20,
+      hour: 10,
+      scope: 'Major',
+      entryType: 'FilingByOtherParty',
+      objectiveFacts: 'KESB letter received: the other parent asked to change the weekend handover schedule (fictional).',
+      myResponse: 'Forwarded the letter to my lawyer. No reply sent yet.',
+    },
+    {
+      key: 'dentist',
+      daysAgo: 12,
+      hour: 18,
+      scope: 'Everyday',
+      entryType: 'MyActionTaken',
+      objectiveFacts: 'Booked a routine dentist check-up for Mia during my care week (fictional).',
+      myResponse: 'Shared the appointment time by message. Kept it short and child-focused.',
+    },
+    {
+      key: 'handover-moved',
+      daysAgo: 9,
+      hour: 21,
+      scope: 'Everyday',
+      entryType: 'ContextNote',
+      objectiveFacts: 'Weekend handover moved from Saturday to Sunday by message (fictional).',
+      myResponse: 'Confirmed Sunday so Mia knew the plan.',
+    },
+    {
+      key: 'late-handover',
+      daysAgo: 1,
+      hour: 20,
+      scope: 'Everyday',
+      entryType: 'ContextNote',
+      objectiveFacts: 'Handover agreed for 17:00; Mia arrived at 19:40 without a message beforehand (fictional).',
+    },
+  ],
+  maintenanceLedger: [
+    {
+      id: 'maint-b-3',
+      monthsAgo: 3,
+      amountDueChf: 1200,
+      amountReceivedChf: 1200,
+      documentChecklist: [
+        { id: 'doc-3-1', code: 'CourtDecision', done: true },
+        { id: 'doc-3-2', code: 'BankStatements', done: true },
+        { id: 'doc-3-3', code: 'ProofOfResidence', done: true },
+      ],
+    },
+    {
+      id: 'maint-b-2',
+      monthsAgo: 2,
+      amountDueChf: 1200,
+      amountReceivedChf: 900,
+      documentChecklist: [
+        { id: 'doc-2-1', code: 'CourtDecision', done: true },
+        { id: 'doc-2-2', code: 'BankStatements', done: true },
+        { id: 'doc-2-3', code: 'ProofOfResidence', done: true },
+      ],
+    },
+    {
+      id: 'maint-b-1',
+      monthsAgo: 1,
+      amountDueChf: 1200,
+      amountReceivedChf: 700,
+      documentChecklist: [
+        { id: 'doc-1-1', code: 'CourtDecision', done: true },
+        { id: 'doc-1-2', code: 'BankStatements', done: true },
+        { id: 'doc-1-3', code: 'ProofOfResidence', done: false },
+      ],
+    },
   ],
   contacts: [
     { role: 'Lawyer', name: 'Demo-Anwalt R. Beispiel (fictional)', phone: '+41 00 000 00 11' },
@@ -300,17 +481,6 @@ const PERSONA_B: PersonaFixture = {
     { code: 'hearingPrep', constantIds: [], inDays: HEARING_IN_DAYS, caseRef: 'DEMO-ZH-2026-001' },
     { code: 'counsellingAppointment', constantIds: [], inDays: 6 },
   ],
-  maintenance: {
-    id: 'maint-b-1',
-    monthsAgo: 1,
-    amountDueChf: 1200,
-    amountReceivedChf: 700,
-    documentChecklist: [
-      { id: 'doc-1', label: 'Court decision or agreement (fictional)', done: true },
-      { id: 'doc-2', label: 'Bank statements for the month (fictional)', done: true },
-      { id: 'doc-3', label: 'Proof of residence (fictional)', done: false },
-    ],
-  },
   evidence: [
     {
       key: 'b-old-handover-photo',
@@ -584,16 +754,68 @@ export function appointmentDate(now: Date, inDays: number): IsoDate {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
-/** Maintenance stub for persona B (full tracker arrives in Pass 4). */
-export function maintenanceStub(id: PersonaId, now: Date): MaintenanceEntry | null {
-  const m = getPersona(id).maintenance;
-  if (!m) return null;
-  const d = new Date(now.getFullYear(), now.getMonth() - m.monthsAgo, 1);
-  return {
+// ---------------------------------------------------------------------------
+// Case Hub materialisation (Pass 4)
+// ---------------------------------------------------------------------------
+
+export function buildAuthorityCases(id: PersonaId, now: Date): AuthorityCase[] {
+  return getPersona(id).authorityCases.map((c) => ({
+    id: c.id,
+    agency: c.agency,
+    fictionalCaseRef: c.fictionalCaseRef,
+    contactRole: c.contactRole,
+    activeOrders: c.orders.map((o) => ({
+      id: o.id,
+      kind: o.kind,
+      terms: o.terms,
+      startDate: appointmentDate(now, -o.startDaysAgo),
+      endDate: o.endInDays !== undefined ? appointmentDate(now, o.endInDays) : undefined,
+    })),
+  }));
+}
+
+/** In-app reminders as calendar dates (never a countdown). Sorted: dated first, by date. */
+export function buildDeadlineWatches(id: PersonaId, now: Date): DemoDeadlineWatch[] {
+  return getPersona(id)
+    .deadlineWatches.map((w) => ({
+      id: `watch-${id}-${w.code}`,
+      code: w.code,
+      caseRef: w.caseRef,
+      date: w.inDays !== undefined ? appointmentDate(now, w.inDays) : undefined,
+      constantIds: w.constantIds,
+    }))
+    .sort((a, b) => (a.date ?? '9999').localeCompare(b.date ?? '9999'));
+}
+
+/** Fictional co-parenting log, oldest first. */
+export function buildCoParentingLog(id: PersonaId, now: Date): CoParentingEvent[] {
+  return getPersona(id).coParenting.map((s) => ({
+    id: `cp-${s.key}`,
+    occurredAt: atDaysAgo(now, s.daysAgo, s.hour).toISOString(),
+    decisionScope: s.scope,
+    entryType: s.entryType,
+    objectiveFacts: s.objectiveFacts,
+    myResponse: s.myResponse,
+  }));
+}
+
+function periodMonthsAgo(now: Date, monthsAgo: number): string {
+  const d = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** Monthly ordered vs received maintenance, oldest month first. */
+export function buildMaintenanceLedger(id: PersonaId, now: Date): MaintenanceEntry[] {
+  return getPersona(id).maintenanceLedger.map((m) => ({
     id: m.id,
     amountDueChf: m.amountDueChf,
     amountReceivedChf: m.amountReceivedChf,
     documentChecklist: m.documentChecklist,
-    period: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
-  };
+    period: periodMonthsAgo(now, m.monthsAgo),
+  }));
+}
+
+/** Most recent maintenance month (Home card and export summary). */
+export function maintenanceStub(id: PersonaId, now: Date): MaintenanceEntry | null {
+  return buildMaintenanceLedger(id, now).at(-1) ?? null;
 }

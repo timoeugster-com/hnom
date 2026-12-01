@@ -12,6 +12,7 @@
  */
 import {
   appointmentDate,
+  buildAuthorityCases,
   getPersona,
   maintenanceStub,
   type DemoReminderCode,
@@ -242,7 +243,7 @@ export function buildDossier(vault: VaultState, personaId: PersonaId, audience: 
     complianceLog: sections.includes('complianceLog') ? exhibits.filter((e) => isComplianceItem(e.item)) : [],
     contactSummary: sections.includes('contactSummary') ? contactSummary(vault, now) : null,
     maintenance: sections.includes('maintenance') ? maintenanceStub(personaId, now) : null,
-    authorityCases: sections.includes('authorityTable') ? persona.authorityCases : [],
+    authorityCases: sections.includes('authorityTable') ? buildAuthorityCases(personaId, now) : [],
     keyDates: sections.includes('keyDates')
       ? persona.reminders.map((r) => ({
           code: r.code,

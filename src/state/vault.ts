@@ -9,14 +9,22 @@
  * - Context notes are append-only.
  * - A voice memo cannot be captured unless the Art. 179ter StGB warning was acknowledged.
  */
-import { DEFAULT_PERSONA, buildPersonaVault, type PersonaId } from '../data/demoPersonas';
+import {
+  DEFAULT_PERSONA,
+  buildPersonaVault,
+  getPersona,
+  type CoParentingEntryType,
+  type PersonaId,
+} from '../data/demoPersonas';
 import { CAPTURE_KIND, SIMULATED_SUMMARY, simulatedOriginal } from '../data/simulatedCapture';
 import { now } from '../lib/clock';
 import { createSimulatedSeal } from '../lib/simulatedSeal';
 import type {
   CaptureCategory,
   CaptureInput,
+  CoParentingEvent,
   ContextNote,
+  DecisionScope,
   ContextNoteKind,
   EvidenceItem,
   EvidenceStage,
@@ -30,6 +38,15 @@ export interface VaultState {
   readonly items: readonly EvidenceItem[];
   /** Background contact log for the persona (already-sorted history). */
   readonly patternEvents: readonly PatternEvent[];
+  /** Co-parenting entries logged in this session (Case Hub demo form). In memory only. */
+  readonly coParentingAdded: readonly CoParentingEvent[];
+}
+
+export interface NewCoParentingEntry {
+  readonly decisionScope: DecisionScope;
+  readonly entryType: CoParentingEntryType;
+  readonly objectiveFacts: string;
+  readonly myResponse?: string;
 }
 
 export type VaultAction =
@@ -50,7 +67,8 @@ export type VaultAction =
       at: IsoDateTime;
       notes?: readonly { kind: ContextNoteKind; text: string }[];
     }
-  | { type: 'addContextNote'; itemId: string; id: string; at: IsoDateTime; kind: ContextNoteKind; text: string };
+  | { type: 'addContextNote'; itemId: string; id: string; at: IsoDateTime; kind: ContextNoteKind; text: string }
+  | { type: 'logCoParentingEvent'; id: string; at: IsoDateTime; entry: NewCoParentingEntry };
 
 export const STAGE_FOR_DECISION: Readonly<Record<TriageDecision, EvidenceStage>> = {
   IncludeInDossier: 'CuratedTimeline',
@@ -60,7 +78,7 @@ export const STAGE_FOR_DECISION: Readonly<Record<TriageDecision, EvidenceStage>>
 
 export function createVaultState(personaId: PersonaId = DEFAULT_PERSONA, at: Date = now()): VaultState {
   const seed = buildPersonaVault(personaId, at);
-  return { personaId, items: seed.items, patternEvents: seed.patternEvents };
+  return { personaId, items: seed.items, patternEvents: seed.patternEvents, coParentingAdded: [] };
 }
 
 function appendNote(item: EvidenceItem, note: ContextNote): EvidenceItem {
@@ -116,6 +134,21 @@ export function vaultReducer(state: VaultState, action: VaultAction): VaultState
         ),
       };
     }
+
+    case 'logCoParentingEvent': {
+      const facts = action.entry.objectiveFacts.trim();
+      if (facts === '' || !getPersona(state.personaId).hasChildren) return state;
+      const response = action.entry.myResponse?.trim();
+      const event: CoParentingEvent = {
+        id: action.id,
+        occurredAt: action.at,
+        decisionScope: action.entry.decisionScope,
+        entryType: action.entry.entryType,
+        objectiveFacts: facts,
+        myResponse: response ? response : undefined,
+      };
+      return { ...state, coParentingAdded: [...state.coParentingAdded, event] };
+    }
   }
 }
 
@@ -156,6 +189,12 @@ export const vaultActions = {
     at: now().toISOString(),
     kind,
     text,
+  }),
+  logCoParentingEvent: (entry: NewCoParentingEntry): VaultAction => ({
+    type: 'logCoParentingEvent',
+    id: nextId('cp'),
+    at: now().toISOString(),
+    entry,
   }),
 };
 

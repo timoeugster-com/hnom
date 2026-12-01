@@ -134,7 +134,7 @@ export const de: Dictionary = {
     contactRoles: { Lawyer: 'Anwältin / Anwalt', Counsellor: 'Beratung', TrustedPerson: 'Vertrauensperson' },
     maintenanceTitle: 'Notiz zum Unterhalt (fiktiv)',
     maintenanceBody: (period, due, received) => `${period}: ${received} erhalten von ${due} vereinbart.`,
-    maintenanceNote: 'Die vollständige Unterhalts-Übersicht folgt in einem späteren Pass.',
+    maintenanceNote: 'Alle Monate finden Sie unter Fälle & Übersichten → Unterhalt.',
     privacyLink: 'Wer kann das sehen?',
   },
   persona: {
@@ -338,7 +338,7 @@ export const de: Dictionary = {
       patternOnlyNote: 'Nur-Muster-Einträge werden hier gezählt, aber nicht als Beilagen aufgeführt.',
     },
     complianceEmpty: 'Keine Einträge zu Verfügungen, Verfahren oder Übergaben in der kuratierten Zeitleiste.',
-    maintenanceStubNote: 'Vereinfachte Übersicht. Die vollständige Unterhaltsübersicht folgt in einem späteren Pass.',
+    maintenanceStubNote: 'Nur der letzte Monat. Die Unterhaltsübersicht im Fall-Hub zeigt alle Monate.',
     maintenanceNone: 'Für diese Persona gibt es keine Unterhaltseinträge.',
     authorityRef: 'Referenz',
     authorityAgency: 'Behörde',
@@ -373,14 +373,123 @@ export const de: Dictionary = {
       notPrintable: 'Für diese Phase gibt es keine Druckansicht.',
     },
   },
+  caseHub: {
+    title: 'Fälle & Übersichten',
+    intro: 'Behörden, Verfügungen, Notizen zur Elternschaft und Unterhalt an einem Ort. Alle Daten hier sind fiktiv.',
+    sectionsLabel: 'Bereiche im Fall-Hub',
+    sections: {
+      agencies: { title: 'Fall-Hub (Behörden & Verfügungen)', hint: 'Behörden, Referenzen, erfasste Verfügungen und Termine.' },
+      coParenting: { title: 'Elternschafts-Protokoll', hint: 'Alltägliche und wichtige Entscheidungen, Übergaben, Ihre ruhigen Antworten.' },
+      maintenance: { title: 'Unterhalt / ALBV', hint: 'Verfügte und erhaltene Beträge pro Monat.' },
+    },
+    stubBadge: 'Phase-2-Entwurf',
+    agencies: {
+      heading: 'Behörden und Referenzen',
+      intro: 'Eine Karte pro Behörde. Die Referenzen sind fiktive Demo-Nummern.',
+      caseRef: 'Referenz',
+      contactRole: 'Ihre Ansprechperson',
+      ordersHeading: 'Erfasste Verfügungen und Verfahren',
+      noOrders: 'Für diesen Fall sind keine Verfügungen erfasst.',
+      period: (start, end) => (end ? `Vom ${start} bis ${end}` : `Ab ${start}, kein Enddatum erfasst`),
+      overlapHeading: 'Hinweis zu zwei erfassten Verfügungen',
+      overlapBetween: (first, second) => `Erfasst bei: ${first} und ${second}.`,
+      watchesHeading: 'Termine im Blick',
+      watches: {
+        hearingDate: {
+          title: 'Gerichtsverhandlung (fiktiv)',
+          body: ({ date, caseRef }) =>
+            `${date}, Verfahren ${caseRef}. Ihre Anwältin oder Ihr Anwalt kann mit Ihnen klären, was Sie mitnehmen.`,
+        },
+        kesbConversation: {
+          title: 'Gespräch bei der KESB (fiktiv)',
+          body: ({ date, caseRef }) => `${date}, Verfahren ${caseRef}. Sie können Ihre Fragen vorher notieren.`,
+        },
+        orderEndDate: {
+          title: 'Erfasstes Enddatum einer Verfügung (fiktiv)',
+          body: ({ date, caseRef }) =>
+            `Die im Verfahren ${caseRef} erfasste Verfügung endet laut Ihren Angaben am ${date}. Fragen Sie Ihre Anwältin oder Ihren Anwalt, was das für Sie bedeutet.`,
+        },
+        albvDocuments: {
+          title: 'Unterlagen für die Bevorschussung',
+          body: ({ caseRef }) =>
+            `Verfahren ${caseRef}. Für die Bevorschussung gelten Fristen für Unterlagen. Fragen Sie die Alimentenhilfe, welche Unterlagen bis wann nötig sind.`,
+        },
+        complaintWindow: {
+          title: 'Fristen für einen Strafantrag',
+          body: () =>
+            'Manche Delikte werden nur verfolgt, wenn innert einer bestimmten Frist ein Strafantrag gestellt wird. Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, was für Sie gilt.',
+        },
+      },
+    },
+    coParenting: {
+      heading: 'Elternschafts-Protokoll',
+      intro: 'Kurze, sachliche Einträge zu Betreuungsentscheidungen und Übergaben. Zuerst die Fakten, daneben Ihre ruhige Antwort.',
+      emptyTitle: 'Hier gibt es nichts zu erfassen',
+      emptyBody: 'Zu diesem Demo-Profil gehören keine Kinder, deshalb bleibt das Protokoll leer. Das ist in Ordnung.',
+      everydayHeading: 'Alltägliche und wichtige Entscheidungen',
+      everydayIntro:
+        'Allgemeine Information dazu, wer im Betreuungsalltag entscheidet. Fragen Sie Ihre Anwältin, Ihren Anwalt oder die Opferhilfe, was für Sie gilt.',
+      entriesHeading: 'Erfasste Einträge',
+      myResponse: 'Meine Antwort',
+      addedInSession: 'In dieser Sitzung hinzugefügt',
+      openForm: 'Eintrag probeweise erfassen',
+      closeForm: 'Formular schliessen',
+      formHeading: 'Neuer Eintrag',
+      sessionOnly: 'Nur im Speicher dieses Tabs. Es wird nichts versendet.',
+      scopeLabel: 'Art der Entscheidung',
+      typeLabel: 'Was für ein Eintrag ist das?',
+      factsLabel: 'Was ist passiert (nur Fakten)',
+      factsHint: 'Wer, was, wann, wo. Ein Warum ist nicht nötig.',
+      responseLabel: 'Meine Antwort (freiwillig)',
+      save: 'Eintrag speichern',
+      savedStatus: 'Eintrag für diese Sitzung gespeichert.',
+    },
+    maintenance: {
+      heading: 'Unterhalt / ALBV',
+      intro: 'Verfügte und erhaltene Beträge pro Monat, wie Sie sie erfasst haben. Die App prüft oder berechnet keine Ansprüche.',
+      emptyTitle: 'Keine Unterhaltseinträge',
+      emptyBody: 'Zu diesem Demo-Profil gehört keine Unterhaltsregelung, deshalb gibt es hier nichts zu erfassen.',
+      tableCaption: 'Unterhalt pro Monat (fiktiv)',
+      month: 'Monat',
+      ordered: 'Verfügt',
+      received: 'Erhalten',
+      notYetReceived: 'Noch nicht erhalten',
+      total: 'Total',
+      checklistHeading: (month) => `Unterlagen für ${month}`,
+      done: 'Vorhanden',
+      notYetDone: 'Noch zu beschaffen',
+      albvHeading: 'Bevorschussung und Inkassohilfe',
+      albvIntro:
+        'Allgemeine Information zur kantonalen Bevorschussung. Fragen Sie die Alimentenhilfe oder Ihre Anwältin bzw. Ihren Anwalt, was für Sie gilt.',
+    },
+  },
   placeholders: {
     arrivesIn: (n) => `Dieser Bereich folgt in Pass ${n}.`,
     screens: {
-      caseHub: { title: 'Fälle & Übersichten', body: 'Behörden, Fallnummern und Notizen zur Elternschaft an einem Ort.' },
       rights: { title: 'Rechte & Hilfe', body: 'Allgemeine Informationen und wo Sie Hilfe finden. Keine Rechtsberatung.' },
     },
   },
   labels: {
+    orderKind: {
+      ContactRestriction: 'Kontaktverbot',
+      HandoverSchedule: 'Übergaberegelung (unbegleitet)',
+      MaintenanceOrder: 'Unterhaltsverfügung',
+      ClarificationOngoing: 'Abklärung läuft',
+      CollectionRequest: 'Inkassogesuch eingereicht',
+    },
+    orderTerm: { Contact: 'Kontakt', Handover: 'Übergaben', Money: 'Geld' },
+    authorityContactRole: {
+      CaseOfficer: 'Sachbearbeitung',
+      CourtClerk: 'Gerichtskanzlei',
+      KesbCaseworker: 'KESB-Abklärung',
+      ProsecutorOffice: 'Staatsanwaltschaft',
+      AlimentenhilfeCaseworker: 'Inkasso-Sachbearbeitung',
+    },
+    maintenanceDoc: {
+      CourtDecision: 'Gerichtsentscheid oder Vereinbarung',
+      BankStatements: 'Kontoauszüge des Monats',
+      ProofOfResidence: 'Wohnsitzbestätigung',
+    },
     evidenceKind: { File: 'Datei', Photo: 'Foto', Voice: 'Sprachaufnahme', Text: 'Text' },
     captureCategory: {
       MessageOrContact: 'Nachricht / Kontakt',
